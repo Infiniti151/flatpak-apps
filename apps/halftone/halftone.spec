@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           halftone
-Version:        0
+Version:        0.7.1
 Release:        1%{?dist}
 Summary:        Dither your images
 License:        GPL-3.0-or-later
@@ -70,3 +70,14 @@ A simple Libadwaita app for lossy image compression using dithering technique. G
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.7.1-1
+- Changes:
+- Halftone now supports externally opening multiple images via file managers
+- Halftone now supports opening multiple application instances
+- Most Flatpak app stores should now display Halftone as a safe app!
+- Image previewer should now retain current zoom level after changing image properties
+- The bottom sheet in mobile view is now animated
+- Updated design of the controls in image previewer
+- Added translation for Occitan
+- Updated translation for Italian
