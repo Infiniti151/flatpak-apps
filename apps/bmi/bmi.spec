@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           bmi
-Version:        0
+Version:        5.0
 Release:        1%{?dist}
 Summary:        Calculate body health metrics
 License:        GPL-2.0-or-later
@@ -67,3 +67,16 @@ Calculator for body health metrics. Built with GTK4 and LibAdwaita.
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - v5.0-1
+- Version 5.0
+- Removed advanced mode
+- Added ability to input fractional values
+- Show more decimal places for results
+- Minor user interface layout and styling changes
+- Improved performance
+- Updated GNOME Flatpak Runtime to version 51
+- Added French translations (by pcharlanes)
+- Added Vietnamese translations (by Huỳnh Thiện Lộc)
+- Added German translations (by Vincon)
+- ... (see upstream for full release notes)
