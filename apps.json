@@ -24,6 +24,12 @@
         "instance": ""
     },
     {
+        "app_name": "bmi",
+        "upstream_repo": "philippkosarev/bmi",
+        "provider": "github",
+        "instance": ""
+    },
+    {
         "app_name": "boatswain",
         "upstream_repo": "World/boatswain",
         "provider": "gitlab",
