@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           collector
-Version:        0
+Version:        1.0.3
 Release:        1%{?dist}
 Summary:        Drag and Drop to the next level
 License:        GPL-3.0-or-later
@@ -72,3 +72,7 @@ rm -f %{buildroot}%{_hicolordir}/scalable/actions/meson.build
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.3-1
+- - Updated to SDK 49 (Finally)
+- - Small UI touches
