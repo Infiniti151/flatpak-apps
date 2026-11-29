@@ -4,7 +4,7 @@
 %global         tag           v%{version}
 
 Name:           pins
-Version:        0
+Version:        2.4.9
 Release:        1%{?dist}
 Summary:        Create and edit app shortcuts
 License:        GPL-3.0-or-later
@@ -66,3 +66,7 @@ Some of the things you can do are:
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.4.9-1
+- What's new:
+- @uwe-ss updated the German translation.
