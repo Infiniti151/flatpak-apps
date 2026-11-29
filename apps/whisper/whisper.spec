@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           whisper
-Version:        0
+Version:        1.3.1
 Release:        1%{?dist}
 Summary:        Listen to your mic
 License:        GPL-3.0-or-later
@@ -73,3 +73,6 @@ rm -f %{buildroot}%{_datadir}/%{name}/%{name}/%{name}.in
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_datadir}/appdata/%{app_id}.appdata.xml
 
+%changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.3.1-1
+- - Updated output naming for complex audio cards
