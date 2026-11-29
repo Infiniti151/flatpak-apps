@@ -6,7 +6,7 @@
 %global         tag             v%{version}
 
 Name:           eyedropper
-Version:        2.2.1
+Version:        2.2.2
 Release:        1%{?dist}
 Summary:        Pick and format colors
 License:        GPL-3.0-or-later
@@ -72,6 +72,9 @@ Features
 %{_searchprovidersdir}/*.search-provider.ini
 
 %changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.2.2-1
+- Application no longer crashes during autostart
+
 * Sat May 09 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - v2.2.1-1
 - What's Changed
 - * fix(i18n/it): remove additional translation in app name @espositofabian in https://github.com/FineFindus/eyedropper/pull/227
