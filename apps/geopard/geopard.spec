@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           geopard
-Version:        0
+Version:        1.7.0
 Release:        1%{?dist}
 Summary:        Browse Gemini pages
 License:        GPL-3.0-or-later AND MIT AND Unicode-DFS-2016
@@ -70,3 +70,9 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.7.0-1
+- Updated GNOME SDK to 48
+- Fixed regression with updated libadwaita, causing a narrow text view
+- Many translations added
+- Window size is now saved on close
