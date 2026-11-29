@@ -28,6 +28,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 import concurrent.futures
 
+USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
+
 GIT_ONLY_HOSTS = {"gitlab.gnome.org"}
 
 METAINFO_PATTERN = re.compile(
@@ -47,7 +49,7 @@ METAINFO_EXTS = [
 METAINFO_DIRS = ["", "data/", "data/metainfo/", "data/appdata/"]
 
 def fetch_url(url, timeout=1.5):
-    headers = {'User-Agent': 'Mozilla/5.0'}
+    headers = {"User-Agent": USER_AGENT}
     token = os.environ.get("GITHUB_TOKEN")
     if token and urllib.parse.urlparse(url).hostname == "api.github.com":
         headers['Authorization'] = f"Bearer {token}"

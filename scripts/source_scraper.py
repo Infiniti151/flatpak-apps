@@ -26,9 +26,11 @@ CYAN = "\033[1;36m"
 RED = "\033[1;31m"
 RESET = "\033[0m"
 
+USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
+
 def fetch_url(url):
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=3) as response:
             return response.read().decode('utf-8')
     except Exception:

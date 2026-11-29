@@ -23,15 +23,17 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 from urllib.request import Request, urlopen
 
 CYAN = "\033[36m"
+YELLOW = "\033[33m"
 GREEN = "\033[32m"
 RESET = "\033[0m"
 
-FORGE_LABELS = {"github": "GitHub", "gitlab": "GitLab", "codeberg": "Codeberg"}
+USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
+FORGE_LABELS = {"github": "GitHub", "gitlab": "GitLab", "codeberg": "Codeberg"}
 
 class SpecError(Exception):
     """Raised when an app's spec file is missing or incomplete."""
@@ -72,7 +74,7 @@ def parse_spec_file(spec_path):
 
             if cleaned_line.lower().startswith("%global "):
                 parts = cleaned_line.split(None, 2)
-                if len(parts) >= 2 and parts[1].lower() in ("forgeurl", "app_id"):
+                if len(parts) >= 2 and parts[1].lower() in ("forgeurl", "app_id", "tag"):
                     metadata[parts[1].upper()] = parts[2].strip() if len(parts) == 3 else ""
                     continue
 
@@ -98,56 +100,57 @@ def parse_spec_file(spec_path):
     if not url:
         raise SpecError(f"Could not find a non-empty %global forgeurl or URL field in {spec_path}")
 
-    return metadata["NAME"], metadata["VERSION"], url, app_id, summary
+    tag = (
+        metadata.get("TAG", "")
+        .replace("%{name}", metadata["NAME"])
+        .replace("%{version}", metadata["VERSION"])
+    ) or metadata["VERSION"]
+
+    return metadata["NAME"], metadata["VERSION"], url, app_id, summary, tag
 
 def fetch_json(api_url):
     try:
-        req = Request(api_url, headers={"User-Agent": "Flatpak2RPM-Tree-Scanner"})
+        req = Request(api_url, headers={"User-Agent": USER_AGENT})
         with urlopen(req, timeout=8) as response:
             return json.loads(response.read().decode())
     except Exception:
         return None
 
-def _fetch_github_platform(host, owner, repo):
-    repo_data = fetch_json(f"https://api.github.com/repos/{owner}/{repo}")
-    branch = repo_data.get("default_branch", "main") if repo_data else "main"
-    tree_data = fetch_json(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{branch}?recursive=1")
+def _fetch_github_platform(host, owner, repo, ref):
+    tree_data = fetch_json(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
     tree_entries = tree_data.get("tree", []) if tree_data else []
-    return "github", branch, tree_entries, host
+    return "github", ref, tree_entries, host
 
-def _fetch_gitlab_platform(host, owner, repo):
+def _fetch_gitlab_platform(host, owner, repo, ref):
     encoded_project = f"{owner}%2F{repo}"
-    repo_data = fetch_json(f"https://{host}/api/v4/projects/{encoded_project}")
-    branch = repo_data.get("default_branch", "main") if repo_data else "main"
-    tree_data = fetch_json(f"https://{host}/api/v4/projects/{encoded_project}/repository/tree?recursive=true&per_page=100")
+    tree_data = fetch_json(
+        f"https://{host}/api/v4/projects/{encoded_project}/repository/tree"
+        f"?recursive=true&per_page=100&ref={quote(ref, safe='')}"
+    )
     tree_entries = tree_data if isinstance(tree_data, list) else []
-    return "gitlab", branch, tree_entries, host
+    return "gitlab", ref, tree_entries, host
 
-def _fetch_codeberg_platform(host, owner, repo):
-    repo_data = fetch_json(f"https://codeberg.org/api/v1/repos/{owner}/{repo}")
-    branch = repo_data.get("default_branch", "main") if repo_data else "main"
-    tree_data = fetch_json(f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{branch}?recursive=1")
+def _fetch_codeberg_platform(host, owner, repo, ref):
+    tree_data = fetch_json(f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
     tree_entries = tree_data.get("tree", []) if tree_data else []
-    return "codeberg", branch, tree_entries, host
+    return "codeberg", ref, tree_entries, host
 
-def get_platform_details(host, owner, repo):
-    """Determine platform, branch, and tree entries using clean routing logic."""
+def get_platform_details(host, owner, repo, ref):
+    """Determine platform and tree entries for the given tag."""
     if host == "github.com" or host.endswith(".github.com"):
-        return _fetch_github_platform(host, owner, repo)
+        return _fetch_github_platform(host, owner, repo, ref)
     if "gitlab" in host or host == "gitlab.gnome.org":
-        return _fetch_gitlab_platform(host, owner, repo)
+        return _fetch_gitlab_platform(host, owner, repo, ref)
     if host == "codeberg.org" or host.endswith(".codeberg.org"):
-        return _fetch_codeberg_platform(host, owner, repo)
-    return "github", "main", [], host
+        return _fetch_codeberg_platform(host, owner, repo, ref)
+    return "github", ref, [], host
 
-def build_raw_url(platform, host, owner, repo, branch, path):
-    if platform == "github":
-        return f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
+def build_raw_url(platform, host, owner, repo, ref, path):
     if platform == "gitlab":
-        return f"https://{host}/{owner}/{repo}/-/raw/{branch}/{path}"
+        return f"https://{host}/{owner}/{repo}/-/raw/{ref}/{path}"
     if platform == "codeberg":
-        return f"https://codeberg.org/{owner}/{repo}/raw/branch/{branch}/{path}"
-    return f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
+        return f"https://codeberg.org/{owner}/{repo}/raw/tag/{ref}/{path}"
+    return f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}"
 
 def score_icon(path, filename, icon_regex):
     """Scores a candidate icon path on a unified priority scale (-1 means ignore)."""
@@ -208,14 +211,32 @@ def find_best_icon(tree_entries, icon_regex, platform, host, owner, repo, branch
 
     return best_url
 
-def get_fallback_icon(platform, host, owner, repo, branch, app_name):
-    if platform == "gitlab":
-        return f"https://{host}/{owner}/{repo}/-/raw/{branch}/data/icons/hicolor/scalable/apps/{app_name}.svg"
-    if platform == "codeberg":
-        return f"https://codeberg.org/{owner}/{repo}/raw/branch/{branch}/data/icons/page.codeberg.{owner}.{repo}.svg"
-    return f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/data/icons/hicolor/scalable/apps/{app_name}.svg"
+def url_exists(url):
+    """Return True if the URL answers with a 2xx status."""
+    try:
+        req = Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+        with urlopen(req, timeout=8) as response:
+            return 200 <= response.status < 300
+    except Exception:
+        return False
 
-def get_icon_url(url, app_name, app_id=""):
+
+def get_fallback_icon(platform, host, owner, repo, ref, app_name, app_id=""):
+    """Try likely icon paths and return the first one that actually exists, else None."""
+    names = [n for n in (app_id, app_name) if n]
+    if platform == "codeberg":
+        names.append(f"page.codeberg.{owner}.{repo}")
+    directories = ["data/icons/hicolor/scalable/apps", "data/icons"]
+
+    for directory in directories:
+        for name in names:
+            for ext in ("svg", "png"):
+                candidate = build_raw_url(platform, host, owner, repo, ref, f"{directory}/{name}.{ext}")
+                if url_exists(candidate):
+                    return candidate
+    return None
+
+def get_icon_url(url, app_name, app_id="", ref=""):
     """Scans repository tree using APIs to locate an application icon."""
     parsed = urlparse(url)
     host = parsed.netloc.lower()
@@ -237,11 +258,13 @@ def get_icon_url(url, app_name, app_id=""):
     pattern = r"(^|\.)(" + "|".join(re.escape(c) for c in candidates) + r")\.(svg|png)$"
     icon_regex = re.compile(pattern, re.IGNORECASE)
 
-    platform, branch, tree_entries, instance_host = get_platform_details(host, owner, repo)
+    platform, ref, tree_entries, instance_host = get_platform_details(host, owner, repo, ref)
+    if not tree_entries:
+        print(f"{YELLOW}Warning: no repository tree for {owner}/{repo} at '{ref}'; falling back to guessed icon paths.{RESET}", file=sys.stderr)
 
-    best_url = find_best_icon(tree_entries, icon_regex, platform, instance_host, owner, repo, branch)
+    best_url = find_best_icon(tree_entries, icon_regex, platform, instance_host, owner, repo, ref)
     if not best_url:
-        best_url = get_fallback_icon(platform, instance_host, owner, repo, branch, app_name)
+        best_url = get_fallback_icon(platform, instance_host, owner, repo, ref, app_name, app_id)
 
     return best_url, platform, f"{owner}/{repo}", host
 
@@ -262,16 +285,34 @@ def build_markdown_entry(app_name, version, url, icon_url, app_id, summary, plat
         f'style="vertical-align:middle"></p> | {" • ".join(links)} | {version} | {copr_badge} |\n'
     )
 
+def find_app_list_bounds(readme_lines, heading="App List"):
+    """Return (start, end) line indices of the '## App List' section.
+
+    start is the line after the heading; end is the next '## ' heading (or EOF).
+    """
+    heading_pattern = re.compile(r"^##\s+" + re.escape(heading) + r"\s*$", re.IGNORECASE)
+    start = next((i for i, line in enumerate(readme_lines) if heading_pattern.match(line.strip())), None)
+    if start is None:
+        raise SpecError(f"Could not find a '## {heading}' section in README.md")
+
+    end = next(
+        (i for i in range(start + 1, len(readme_lines)) if re.match(r"^#{1,2}\s", readme_lines[i])),
+        len(readme_lines),
+    )
+    return start + 1, end
+
 
 def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summary="", platform="github", force=False):
-    """Step 1: Inserts or replaces a sorted application entry in README.md."""
+    """Step 1: Inserts or replaces a sorted application entry in the README's '## App List' table."""
     with open(readme_path, "r", encoding="utf-8") as f:
         readme_lines = f.readlines()
+
+    section_start, section_end = find_app_list_bounds(readme_lines)
 
     existing_entry_pattern = re.compile(r"^\|\s*" + re.escape(app_name) + r"\s*\|", re.IGNORECASE)
 
     existing_index = next(
-        (index for index, line in enumerate(readme_lines) if existing_entry_pattern.match(line)),
+        (i for i in range(section_start, section_end) if existing_entry_pattern.match(readme_lines[i])),
         None,
     )
 
@@ -291,14 +332,15 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
 
     table_separator_pattern = re.compile(r"^\|(\s*:?-+:?\s*\|)+$")
 
-    final_readme_lines = []
+    section_lines = readme_lines[section_start:section_end]
+    final_section_lines = []
     matrix_rows = []
     in_matrix_block = False
 
-    for line in readme_lines:
+    for line in section_lines:
         stripped_line = line.strip()
         if table_separator_pattern.match(stripped_line):
-            final_readme_lines.append(line)
+            final_section_lines.append(line)
             in_matrix_block = True
             continue
 
@@ -308,16 +350,19 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
             else:
                 matrix_rows.append(markdown_entry)
                 matrix_rows.sort(key=lambda x: x.split('|')[1].strip().lower())
-                final_readme_lines.extend(matrix_rows)
-                final_readme_lines.append(line)
+                final_section_lines.extend(matrix_rows)
+                final_section_lines.append(line)
+                matrix_rows = []
                 in_matrix_block = False
         else:
-            final_readme_lines.append(line)
+            final_section_lines.append(line)
 
     if in_matrix_block:
         matrix_rows.append(markdown_entry)
         matrix_rows.sort(key=lambda x: x.split('|')[1].strip().lower())
-        final_readme_lines.extend(matrix_rows)
+        final_section_lines.extend(matrix_rows)
+
+    final_readme_lines = readme_lines[:section_start] + final_section_lines + readme_lines[section_end:]
 
     with open(readme_path, "w", encoding="utf-8") as f:
         f.writelines(final_readme_lines)
@@ -365,8 +410,8 @@ def process_app(root_dir, app_name, force=False):
     readme_path = os.path.join(root_dir, "README.md")
     apps_json_path = os.path.join(root_dir, "apps.json")
 
-    _, version, url, app_id, summary = parse_spec_file(spec_path)
-    icon_url, platform, upstream_repo, host = get_icon_url(url, app_name, app_id)
+    _, version, url, app_id, summary, tag = parse_spec_file(spec_path)
+    icon_url, platform, upstream_repo, host = get_icon_url(url, app_name, app_id, tag)
 
     update_readme(readme_path, version, url, icon_url, app_name, app_id, summary, platform, force)
     update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force)

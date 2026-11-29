@@ -6,10 +6,10 @@
 %global         tag                 v%{version}
 
 Name:           geopard
-Version:        1.7.0
+Version:        0
 Release:        1%{?dist}
 Summary:        Browse Gemini pages
-License:        GPL-3.0-or-later
+License:        GPL-3.0-or-later AND MIT AND Unicode-DFS-2016
 BugURL:         https://github.com/Infiniti151/flatpak-apps
 
 %forgemeta
@@ -30,7 +30,7 @@ BuildRequires:  gtk-update-icon-cache
 BuildRequires:  pkgconfig(gio-2.0) >= 2.66
 BuildRequires:  pkgconfig(glib-2.0) >= 2.66
 BuildRequires:  pkgconfig(gtk4) >= 4.0.0
-BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(libadwaita-1) >= 1.5
 
 Requires:       hicolor-icon-theme
 
@@ -70,6 +70,3 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
-%changelog
-* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.7.0-1
-- Test
