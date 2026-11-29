@@ -34,6 +34,18 @@ RUN dnf install -y \
 
 # Layer 3: App-specific build dependencies (managed by scripts/update_dockerfile.py)
 # --- APP_DEPS_START ---
+RUN dnf install -y \
+    # --- bouncer dependencies --- \
+    appstream \
+    desktop-file-utils \
+    forge-srpm-macros \
+    gettext \
+    gjs \
+    glib2-devel \
+    gtk-update-icon-cache \
+    meson && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
