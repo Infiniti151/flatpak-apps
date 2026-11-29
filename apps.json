@@ -42,6 +42,12 @@
         "instance": ""
     },
     {
+        "app_name": "bouncer",
+        "upstream_repo": "justinrdonnelly/bouncer",
+        "provider": "github",
+        "instance": ""
+    },
+    {
         "app_name": "calligraphy",
         "upstream_repo": "GeopJr/calligraphy",
         "provider": "codeberg",
