@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           bouncer
-Version:        0
+Version:        51.0.0
 Release:        1%{?dist}
 Summary:        Keep the riffraff out
 License:        MPL-2.0
@@ -81,3 +81,7 @@ Debian
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 51.0.0-1
+- Use GNOME 51
+- Improve dashboard navigation in narrow windows
