@@ -546,6 +546,12 @@
         "instance": ""
     },
     {
+        "app_name": "tally",
+        "upstream_repo": "vtrlx/tally",
+        "provider": "codeberg",
+        "instance": ""
+    },
+    {
         "app_name": "text-compare",
         "upstream_repo": "josephmawa/TextCompare",
         "provider": "github",
