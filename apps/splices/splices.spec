@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           splices
-Version:        0
+Version:        1.1.3
 Release:        1%{?dist}
 Summary:        A word making game
 License:        GPL-3.0-or-later
@@ -63,3 +63,11 @@ A small time killer where you make words out of randomly generated letters. You 
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.3-1
+- Splices v1.1.3
+- Changes:
+- Added Dutch translations
+- Change spell check system to use libspelling
+- Use spacebar to submit words instead of 'w' key
+- Remove unnecessary network access
