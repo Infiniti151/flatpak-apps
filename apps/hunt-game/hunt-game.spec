@@ -4,7 +4,7 @@
 %global         tag           v%{version}
 
 Name:           hunt-game
-Version:        0
+Version:        1.1.5
 Release:        1%{?dist}
 Summary:        Find every word
 License:        GPL-3.0-or-later
@@ -73,3 +73,8 @@ mv %{buildroot}%{_hicolordir}/scalable/actions %{buildroot}%{_datadir}/%{upstrea
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
 
+%changelog
+* Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.5-1
+- Hunt v1.1.5
+- Changes:
+- Update runtime to current
