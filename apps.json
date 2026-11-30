@@ -282,6 +282,12 @@
         "instance": ""
     },
     {
+        "app_name": "hunt-game",
+        "upstream_repo": "SwordPuffin/Hunt",
+        "provider": "github",
+        "instance": ""
+    },
+    {
         "app_name": "icon-library",
         "upstream_repo": "World/design",
         "provider": "gitlab",
