@@ -4,7 +4,7 @@
 %global         __brp_mangle_shebangs_exclude_from ^/usr/src/debug/.*$
 
 Name:           scribble
-Version:        1.15.0
+Version:        1.16.0
 Release:        1%{?dist}
 Summary:        Take handwritten notes and homework
 License:        GPL-3
@@ -79,6 +79,15 @@ Made for a pen and a touchscreen used together: the pen draws, and your finger p
 %{_metainfodir}/*.metainfo.xml
 
 %changelog
+* Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.16.0-1
+- A release for simpler page management, with a focus mode for working on one row at a time.
+- Every row of pages is its own list: a plus button ends each row, another sits between neighbouring pages and one above each row opens a new row
+- Long-press a plus button to pick the new page's background first, between pages too
+- In page mode, drop pages on the gaps between pages; deleting pages closes the gap and an emptied row goes away
+- Deleted pages can be brought back: an undo button appears in the gap, or in place of the bin button in page mode, and undo restores every deleted page
+- Focus mode, in the main menu, shows the current row as one column of pages; documents always open in normal mode
+- An SVG dropped from My Stickers keeps the size of its drag preview, and a see-through note keeps its shadow
+
 * Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.15.0-1
 - A release for see-through fills, easier recordings and a print and export that no longer freeze the window.
 - A fill's opacity can be set with a slider in the fill color picker; a see-through fill shows over a checkerboard
