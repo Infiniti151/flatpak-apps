@@ -9,7 +9,7 @@
 %global         __spec_install_post /usr/lib/rpm/brp-compress
 
 Name:           newsflash
-Version:        6.0.2
+Version:        6.1.0
 Release:        1%{?dist}
 Summary:        Keep up with your feeds
 License:        GPLv3
@@ -99,6 +99,18 @@ upx -t %{buildroot}%{_bindir}/%{app_id}
 %{_metainfodir}/*.xml
 
 %changelog
+* Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 6.1.0-1
+- sidebar: sections styled like AdwSidebar
+- sidebar: "only show relevant" ignored in "All" mode
+- full-window empty page for accounts without feeds or tags
+- article list: pull to refresh (touch and mouse drag)
+- article list: scroll to top on new list
+- hide YouTube enclosures already embedded in the content
+- play YouTube enclosures via watch URL
+- fix OPML export
+- reworked discover dialog
+- usable on phones in landscape orientation
+
 * Thu Nov 05 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 6.0.2-1
 - use modern mastodon share service
 - localized dates
