@@ -1,0 +1,34 @@
+diff --git a/data/io.github.swordpuffin.hunt.desktop.in b/data/io.github.swordpuffin.hunt.desktop.in
+index a40bf87..2350e46 100644
+--- a/data/io.github.swordpuffin.hunt.desktop.in
++++ b/data/io.github.swordpuffin.hunt.desktop.in
+@@ -1,6 +1,6 @@
+ [Desktop Entry]
+ Name=Hunt
+-Exec=hunt
++Exec=hunt-game
+ Icon=io.github.swordpuffin.hunt
+ Terminal=false
+ Type=Application
+diff --git a/data/io.github.swordpuffin.hunt.service.in b/data/io.github.swordpuffin.hunt.service.in
+index 1d54616..ce8512f 100644
+--- a/data/io.github.swordpuffin.hunt.service.in
++++ b/data/io.github.swordpuffin.hunt.service.in
+@@ -1,3 +1,3 @@
+ [D-BUS Service]
+ Name=io.github.swordpuffin.hunt
+-Exec=@bindir@/hunt --gapplication-service
++Exec=@bindir@/hunt-game --gapplication-service
+diff --git a/src/meson.build b/src/meson.build
+index b4c91cb..17bbd2a 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -19,7 +19,7 @@ conf.set('pkgdatadir', pkgdatadir)
+ 
+ configure_file(
+   input: 'hunt.in',
+-  output: 'hunt',
++  output: 'hunt-game',
+   configuration: conf,
+   install: true,
+   install_dir: get_option('bindir'),
