@@ -3,7 +3,7 @@
 %global         tag              %{version}
 
 Name:           tally
-Version:        0
+Version:        1.0
 Release:        1%{?dist}
 Summary:        Count anything
 License:        GPL-3.0-or-later
@@ -65,3 +65,8 @@ mv %{buildroot}%{_datadir}/locale %{buildroot}%{_datadir}/%{name}/locale
 %{_scalableiconsdir}/%{app_id}.svg
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0-1
+- The application's layout has been updated for ease-of-use.
+- Various minor bugs and inconsistencies have been fixed.
