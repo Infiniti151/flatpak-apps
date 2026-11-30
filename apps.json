@@ -540,6 +540,12 @@
         "instance": ""
     },
     {
+        "app_name": "splices",
+        "upstream_repo": "SwordPuffin/Splices",
+        "provider": "github",
+        "instance": ""
+    },
+    {
         "app_name": "sudoku",
         "upstream_repo": "sepehr-rs/Sudoku",
         "provider": "github",
