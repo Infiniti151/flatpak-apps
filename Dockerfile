@@ -35,14 +35,18 @@ RUN dnf install -y \
 # Layer 3: App-specific build dependencies (managed by scripts/update_dockerfile.py)
 # --- APP_DEPS_START ---
 RUN dnf install -y \
-    # --- hunt-game dependencies --- \
+    # --- picker dependencies --- \
+    'pkgconfig(gtk4)' \
+    'pkgconfig(libadwaita-1)' \
     appstream \
+    blueprint-compiler \
     desktop-file-utils \
     forge-srpm-macros \
     gettext \
     glib2-devel \
     gtk-update-icon-cache \
     meson \
+    ninja-build \
     python3-devel && \
     dnf clean all && \
     rm -rf /var/cache/dnf/*
