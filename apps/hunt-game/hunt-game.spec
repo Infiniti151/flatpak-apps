@@ -17,7 +17,7 @@ BuildArch:      noarch
 URL:            %{forgeurl}
 Source0:        %{forgesource}
 Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/hunt-game/rpm-rename-binary.patch
-Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/hunt-game/rpm-private-icons.patch
+Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/hunt-game/rpm-private-icons.patch
 
 BuildRequires:  meson >= 1.0.0
 BuildRequires:  appstream
