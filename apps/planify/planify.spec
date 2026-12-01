@@ -3,7 +3,7 @@
 %global         tag                 v%{version}
 
 Name:           planify
-Version:        4.21.0
+Version:        4.21.1
 Release:        1%{?dist}
 Summary:        Forget about forgetting things
 License:        GPL-3.0-or-later
@@ -145,6 +145,12 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_datadir}/vala/vapi/%{name}.*
 
 %changelog
+* Tue Dec 01 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.1-1
+- Planify 4.21.1 fixes a crash when closing the new task dialog.
+- Fixed a crash when closing the new task dialog, after saving or cancelling a task or subtask, in accounts that have labels (for example Nextcloud).
+- Fixed a similar problem after deleting a reminder in the new task dialog.
+- Removed a warning shown at startup for the local account.
+
 * Thu Nov 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.0-1
 - Planify 4.21.0 brings offline support for CalDAV, Nextcloud and Nextcloud Deck, a more reliable Todoist sync, client certificates (mTLS), attachments that keep working after the original file moves, and many fixes and memory improvements.
 - New Features:
