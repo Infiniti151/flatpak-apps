@@ -15,6 +15,8 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/lenspect/rpm-private-icons.patch
+Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/lenspect/rpm-drop-strict-gschema-validation.patch
 
 BuildRequires:  meson >= 1.2.0
 BuildRequires:  appstream
@@ -39,10 +41,7 @@ Requires:       python3-gobject
 A lightweight security threat scanner intended to make malware detection more accessible and efficient.
 
 %prep
-%forgesetup
-
-# Remove strict gschema check
-sed -i "s/'--strict', *//g" data/meson.build
+%forgeautosetup -p1
 
 %conf
 %meson
@@ -66,7 +65,6 @@ sed -i "s/'--strict', *//g" data/meson.build
 %{_appsdir}/{%{app_id}.desktop,%{app_id}.SearchProvider.desktop}
 %{_scalableiconsdir}/%{app_id}.svg
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
-%{_hicolordir}/scalable/actions/*-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_dbusservicesdir}/{%{app_id}.service,%{app_id}.SearchProvider.service}
 %{_searchprovidersdir}/%{app_id}.search-provider.ini
