@@ -1,0 +1,36 @@
+diff --git a/data/icons/hicolor/scalable/actions/meson.build b/data/icons/hicolor/scalable/actions/meson.build
+index 98e46ad..c83edf1 100644
+--- a/data/icons/hicolor/scalable/actions/meson.build
++++ b/data/icons/hicolor/scalable/actions/meson.build
+@@ -1,3 +1,3 @@
+ action_dir = join_paths('hicolor', 'scalable', 'actions')
+
+-install_subdir('.', install_dir: join_paths(get_option('datadir'), 'icons', action_dir))
+\ No newline at end of file
++install_subdir('.', install_dir: join_paths(get_option('datadir'), meson.project_name(), 'icons', action_dir), exclude_files: ['meson.build'])
+\ No newline at end of file
+diff --git a/src/main.py b/src/main.py
+index 52b7ee6..fd428dd 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -63,6 +63,10 @@ class CollectorApplication(Adw.Application):
+         logging.warn('\n\n--- App startup ---')
+         Adw.Application.do_startup(self)
+
++        # Icons shipped in a private directory (avoids clashes in the shared hicolor theme)
++        icons = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'icons')
++        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(icons)
++
+         css_provider = Gtk.CssProvider()
+         css_provider.load_from_resource('/it/mijorus/collector/assets/style.css')
+         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+diff --git a/src/meson.build b/src/meson.build
+index 217a524..f4d4cd4 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -26,4 +26,4 @@ configure_file(
+   install_mode: 'r-xr--r--'
+ )
+
+-install_subdir('.', install_dir: moduledir, exclude_files: ['collector.in'])
++install_subdir('.', install_dir: moduledir, exclude_files: ['collector.in', 'meson.build', 'collector.gresource.xml'])

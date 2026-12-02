@@ -1,0 +1,40 @@
+diff --git a/data/icons/meson.build b/data/icons/meson.build
+index 2818be9..b9f7e41 100644
+--- a/data/icons/meson.build
++++ b/data/icons/meson.build
+@@ -22,5 +22,5 @@ action_icons = [
+ ]
+ install_data(
+   action_icons,
+-  install_dir: join_paths(get_option('datadir'), 'icons', action_dir)
++  install_dir: join_paths(get_option('datadir'), meson.project_name(), 'icons', action_dir)
+ )
+diff --git a/src/main.py b/src/main.py
+index ef9bd3d..55a11d3 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -1,9 +1,10 @@
+ # Copyright 2026 MezoAhmedII
+ # SPDX-License-Identifier: GPL-3.0-or-later
+
++import os
+ import sys
+
+-from gi.repository import Gtk, Gio, Adw
++from gi.repository import Gtk, Gio, Adw, Gdk
+ from .window import PickerWindow
+
+
+@@ -30,6 +31,12 @@ class PickerApplication(Adw.Application):
+         self.set_accels_for_action("win.save-file", ["<primary>s"])
+         self.set_accels_for_action("win.save-file-as", ["<primary><shift>s"])
+
++    def do_startup(self):
++        Adw.Application.do_startup(self)
++        # Icons shipped in a private directory (avoids clashes in the shared hicolor theme)
++        icons = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'icons')
++        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(icons)
++
+     def do_activate(self):
+         """Called when the application is activated.
+

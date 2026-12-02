@@ -23,7 +23,6 @@ BuildRequires:  python3-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
 
-Requires:       python3
 Requires:       python3-gobject
 Requires:       gtk4
 Requires:       libadwaita
@@ -49,6 +48,9 @@ myself, but it is also my gift to you. (There’s also a macOS version available
     %{buildroot}%{_bindir}/%{name} \
     %{buildroot}%{_datadir}/%{name}/
 
+# ratio.py registers icons in private directory; drop the shared copy to avoid clashes
+rm -r %{buildroot}%{_hicolordir}/scalable/actions
+
 %check
 desktop-file-validate %{buildroot}%{_appsdir}/%{app_id}.desktop
 appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xml
@@ -60,7 +62,6 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_appsdir}/%{app_id}.desktop
 %{_metainfodir}/%{app_id}.metainfo.xml
 %{_scalableiconsdir}/%{app_id}.svg
-%{_hicolordir}/scalable/actions/*.svg
 
 %changelog
 * Tue Nov 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.6-1

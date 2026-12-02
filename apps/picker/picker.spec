@@ -15,6 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/picker/rpm-private-icons.patch
 
 BuildRequires:  meson >= 0.62.0
 BuildRequires:  ninja-build
@@ -41,7 +42,7 @@ Requires:       python3-gobject
 Picker is a simple app that can pick something for you from a list of things. For example, if you can't decide what to have for dinner, put your favorite meals in and let the Picker choose one for you.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson
@@ -65,7 +66,6 @@ Picker is a simple app that can pick something for you from a list of things. Fo
 %{_appsdir}/%{app_id}.desktop
 %{_scalableiconsdir}/%{app_id}.svg
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
-%{_hicolordir}/scalable/actions/*.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 

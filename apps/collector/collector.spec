@@ -15,6 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/collector/rpm-private-icons.patch
 
 BuildRequires:  meson >= 0.62.0
 BuildRequires:  appstream
@@ -38,7 +39,7 @@ Requires:       python3-requests
 Collector is a simple utility that allows you to drag multiple files into a single window and drop them anywhere! It can also download images automatically when pasting urls.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson
@@ -54,9 +55,6 @@ Collector is a simple utility that allows you to drag multiple files into a sing
 # Set execute bit
 chmod 0755 %{buildroot}%{_bindir}/%{name}
 
-# Remove meson.build
-rm -f %{buildroot}%{_hicolordir}/scalable/actions/meson.build
-
 %check
 %meson_test
 
@@ -68,7 +66,6 @@ rm -f %{buildroot}%{_hicolordir}/scalable/actions/meson.build
 %{_appsdir}/%{app_id}.desktop
 %{_scalableiconsdir}/%{app_id}.svg
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
-%{_hicolordir}/scalable/actions/*-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 

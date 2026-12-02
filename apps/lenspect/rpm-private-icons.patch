@@ -1,0 +1,44 @@
+diff --git a/data/icons/meson.build b/data/icons/meson.build
+index 1145502..1524300 100644
+--- a/data/icons/meson.build
++++ b/data/icons/meson.build
+@@ -23,5 +23,5 @@ install_data(
+     scalable_actions_dir / 'url-mode-symbolic.svg',
+     scalable_actions_dir / 'wait-for-scan-symbolic.svg'
+   ),
+-  install_dir: get_option('datadir') / 'icons' / scalable_actions_dir
++  install_dir: get_option('datadir') / meson.project_name() / 'icons' / scalable_actions_dir
+ )
+\ No newline at end of file
+diff --git a/src/main.py b/src/main.py
+index eeb2ab4..fde71a1 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -19,12 +19,13 @@
+ 
+ import locale
+ import sys
++import os
+ import gi
+ 
+ gi.require_version('Gtk', '4.0')
+ gi.require_version('Adw', '1')
+ 
+-from gi.repository import Adw, Gtk, Gio, GLib
++from gi.repository import Adw, Gtk, Gdk, Gio, GLib
+ from .window import LenspectWindow
+ 
+ translators = {
+@@ -58,6 +59,12 @@ class LenspectApplication(Adw.Application):
+         self.add_action(present_window)
+         self.version = version
+ 
++    def do_startup(self):
++        Adw.Application.do_startup(self)
++        # Icons shipped in a private directory (avoids clashes in the shared hicolor theme)
++        icons = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'icons')
++        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(icons)
++
+     def do_activate(self):
+         self.new_window()
+ 

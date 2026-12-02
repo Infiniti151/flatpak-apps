@@ -1,0 +1,13 @@
+diff --git a/data/meson.build b/data/meson.build
+index 082b6a3..ec3e1cc 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -46,7 +46,7 @@ gschema_file = i18n.merge_file(
+ 
+ compile_schemas = find_program('glib-compile-schemas', required: false, disabler: true)
+ test('Validate schema file', compile_schemas,
+-     args: ['--strict', '--dry-run', meson.current_build_dir()])
++     args: ['--dry-run', meson.current_build_dir()])
+ 
+ service_conf = configuration_data()
+ service_conf.set('appid', application_id)

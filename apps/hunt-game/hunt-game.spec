@@ -17,7 +17,7 @@ BuildArch:      noarch
 URL:            %{forgeurl}
 Source0:        %{forgesource}
 Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/hunt-game/rpm-rename-binary.patch
-Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/hunt-game/rpm-add-icon-path.patch
+Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/hunt-game/rpm-private-icons.patch
 
 BuildRequires:  meson >= 1.0.0
 BuildRequires:  appstream
@@ -53,10 +53,6 @@ Hunt это простая игра для поиска слов. Вы може�
 %meson_install
 %find_lang %{upstream_name}
 %py3_shebang_fix %{buildroot}%{_bindir}/%{name} %{buildroot}%{_datadir}/%{upstream_name}/
-
-# Keep the generic-named icons private so they can't clash with other packages (see Patch1)
-mkdir -p %{buildroot}%{_datadir}/%{upstream_name}/icons/hicolor/scalable
-mv %{buildroot}%{_hicolordir}/scalable/actions %{buildroot}%{_datadir}/%{upstream_name}/icons/hicolor/scalable/
 
 %check
 %meson_test
