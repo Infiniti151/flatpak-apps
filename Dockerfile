@@ -35,17 +35,11 @@ RUN dnf install -y \
 # Layer 3: App-specific build dependencies (managed by scripts/update_dockerfile.py)
 # --- APP_DEPS_START ---
 RUN dnf install -y \
-    # --- lenspect dependencies --- \
-    'pkgconfig(glib-2.0)' \
-    'pkgconfig(gtk4)' \
-    'pkgconfig(libadwaita-1)' \
+    # --- ratio dependencies --- \
     appstream \
-    blueprint-compiler \
     desktop-file-utils \
     forge-srpm-macros \
-    gettext \
-    gtk-update-icon-cache \
-    meson \
+    make \
     python3-devel && \
     dnf clean all && \
     rm -rf /var/cache/dnf/*
