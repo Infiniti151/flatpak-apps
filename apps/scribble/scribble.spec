@@ -4,7 +4,7 @@
 %global         __brp_mangle_shebangs_exclude_from ^/usr/src/debug/.*$
 
 Name:           scribble
-Version:        1.16.0
+Version:        1.16.1
 Release:        1%{?dist}
 Summary:        Take handwritten notes and homework
 License:        GPL-3
@@ -79,6 +79,11 @@ Made for a pen and a touchscreen used together: the pen draws, and your finger p
 %{_metainfodir}/*.metainfo.xml
 
 %changelog
+* Wed Dec 02 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.16.1-1
+- A small release with a focus mode shortcut and steadier copied pages.
+- Ctrl+F switches focus mode on and off
+- Copied pages wait above the bottom toolbar in narrow mode, stay pinned at their screen spot while the view scrolls and follow the copy button when the window is resized
+
 * Mon Nov 30 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.16.0-1
 - A release for simpler page management, with a focus mode for working on one row at a time.
 - Every row of pages is its own list: a plus button ends each row, another sits between neighbouring pages and one above each row opens a new row
