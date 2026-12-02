@@ -15,7 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
-Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/picker/rpm-private-icons.patch
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/picker/rpm-private-icons.patch
 
 BuildRequires:  meson >= 0.62.0
 BuildRequires:  ninja-build
