@@ -3,7 +3,7 @@
 %global         tag             v%{version}
 
 Name:           ratio
-Version:        1.0.4
+Version:        1.0.6
 Release:        1%{?dist}
 Summary:        Validate color contrast
 License:        GPL-3.0-or-later

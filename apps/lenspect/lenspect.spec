@@ -15,8 +15,8 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
-Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/lenspect/rpm-private-icons.patch
-Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/lenspect/rpm-drop-strict-gschema-validation.patch
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/lenspect/rpm-private-icons.patch
+Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/lenspect/rpm-drop-strict-gschema-validation.patch
 
 BuildRequires:  meson >= 1.2.0
 BuildRequires:  appstream
