@@ -3,7 +3,7 @@
 %global         tag                 v%{version}
 
 Name:           planify
-Version:        4.21.1
+Version:        4.21.2
 Release:        1%{?dist}
 Summary:        Forget about forgetting things
 License:        GPL-3.0-or-later
@@ -145,6 +145,16 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_datadir}/vala/vapi/%{name}.*
 
 %changelog
+* Sat Dec 05 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.2-1
+- Planify 4.21.2 fixes reminders on recurring Todoist tasks and project creation on some CalDAV servers.
+- Fixed reminders on Todoist tasks firing again after a sync, and "Complete" in a reminder notification skipping occurrences of a recurring task.
+- Fixed relative Todoist reminders (for example 30 minutes before) ignoring their offset.
+- "Complete" in a notification now also completes the task in Todoist or CalDAV.
+- Fixed creating a project on CalDAV servers whose address has no trailing slash, such as Vikunja. When the server doesn't allow creating projects, an error is shown and no tasks are lost.
+- Moving a task to another CalDAV list now shows a clear error when the server rejects it, instead of copying and deleting the task.
+- Fixed the loading animation getting stuck after some CalDAV syncs.
+- New Nextcloud logo in the account setup page.
+
 * Tue Dec 01 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.1-1
 - Planify 4.21.1 fixes a crash when closing the new task dialog.
 - Fixed a crash when closing the new task dialog, after saving or cancelling a task or subtask, in accounts that have labels (for example Nextcloud).
