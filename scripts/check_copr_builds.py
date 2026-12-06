@@ -20,6 +20,7 @@ import pathlib
 import re
 import sys
 import time
+import base64
 
 import cairosvg
 import requests
@@ -27,7 +28,6 @@ import requests
 COPR_API = "https://copr.fedorainfracloud.org/api_3"
 
 CHROOTS = {
-    "fedora-43-x86_64": "Fedora 43",
     "fedora-44-x86_64": "Fedora 44",
     "fedora-45-x86_64": "Fedora 45",
     "fedora-eln-x86_64": "Fedora ELN",
@@ -37,7 +37,6 @@ CHROOTS = {
 SUPPORTED = {
     "fedora-44-x86_64",
     "fedora-45-x86_64",
-    "fedora-eln-x86_64",
     "fedora-rawhide-x86_64",
 }
 
@@ -156,6 +155,27 @@ def build_table(states):
     table_str = "\n".join(rows)
     return f"\n<pre>{html.escape(table_str)}</pre>"
 
+def format_changelog(changelog, max_chars=750):
+    if not changelog:
+        return ""
+
+    lines = []
+    current_len = 0
+    truncated = False
+
+    for line in changelog.strip().splitlines():
+        line_len = len(line) + (1 if lines else 0)
+        if current_len + line_len > max_chars - 1:
+            truncated = True
+            break
+        lines.append(line)
+        current_len += line_len
+
+    text = "\n".join(lines).strip()
+    if truncated:
+        text = f"{text}\n…" if text else "…"
+
+    return f"\n<b>Changelog:</b>\n<pre>{html.escape(text)}</pre>"
 
 def notify(token, chat_id, readme, build, overall, states):
     app = build["app"]
@@ -164,7 +184,7 @@ def notify(token, chat_id, readme, build, overall, states):
     build_id = build["build_id"]
 
     supported_failed = any(states.get(c) == "failed" for c in SUPPORTED)
-    fedora43_failed = states.get("fedora-43-x86_64") == "failed"
+    eln_failed = states.get("fedora-eln-x86_64") == "failed"
 
     if overall == "succeeded":
         status = "✅"
@@ -172,12 +192,14 @@ def notify(token, chat_id, readme, build, overall, states):
         status = "⏳"
     elif supported_failed:
         status = "❌"
-    elif fedora43_failed:
-        status = "✅ (Fedora 43 failed ⚠️)"
+    elif eln_failed:
+        status = "✅ (Fedora ELN failed ⚠️)"
     else:
         status = "❌"
 
     url = f"https://copr.fedorainfracloud.org/coprs/build/{build_id}/"
+
+    changelog_block = format_changelog(build.get("changelog", ""))
 
     lines = [
         f"<b>{html.escape(app)}</b>",
@@ -185,6 +207,9 @@ def notify(token, chat_id, readme, build, overall, states):
         f"<b>Overall:</b> {status}",
         f"<b>Version:</b> <code>{html.escape(old_ver)}</code> → <code>{html.escape(new_ver)}</code>",
     ]
+
+    if changelog_block:
+        lines.append(changelog_block)
 
     if status == "❌":
         lines.append(build_table(states))
@@ -197,7 +222,7 @@ def notify(token, chat_id, readme, build, overall, states):
     message = "\n".join(lines)
     icon_url = get_icon_url(readme, app)
 
-    if icon_url and icon_url.startswith("http"):
+    if icon_url and icon_url.startswith("http") and len(message) <= 1024:
         try:
             photo_buf = fetch_icon_png(icon_url)
             send_photo(token, chat_id, photo_buf, message)
@@ -209,28 +234,39 @@ def notify(token, chat_id, readme, build, overall, states):
                 file=sys.stderr,
             )
 
-    send_message(token, chat_id, message)
+    send_message(token, chat_id, message[:4096])
 
 
 def parse_builds(path):
-    """Reads `app|old_ver|new_ver|build_id` lines, skipping blank/bad ones."""
+    """Reads `app|old_ver|new_ver|build_id[|changelog_b64]` lines."""
     builds = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         parts = line.strip().split("|")
-        if len(parts) != 4:
+        if len(parts) not in (4, 5):
             print(f"Warning: skipping malformed line: {line!r}", file=sys.stderr)
             continue
-        app, old_ver, new_ver, build_id = parts
+        app, old_ver, new_ver, build_id = parts[:4]
+        changelog_b64 = parts[4] if len(parts) == 5 else ""
+
         if not re.fullmatch(r"\d+", build_id, re.ASCII):
             print(f"::error::Invalid build ID for {app}: {line!r}")
             continue
+
+        changelog = ""
+        if changelog_b64:
+            try:
+                changelog = base64.b64decode(changelog_b64).decode("utf-8").strip()
+            except Exception as e:
+                print(f"Warning: failed to decode changelog for {app}: {e}", file=sys.stderr)
+
         builds.append({
             "app": app,
             "old_ver": old_ver,
             "new_ver": new_ver,
             "build_id": build_id,
+            "changelog": changelog,
         })
     return builds
 
