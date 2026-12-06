@@ -6,7 +6,7 @@
 
 [![Packaged Apps](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Finfiniti151%2Fflatpak-apps%2Fmain%2Fapps.json&query=%24.length&label=packaged%20apps&color=pink&style=for-the-badge&logo=flatpak&logoColor=white)](#app-list)
 [![COPR Build Status](https://img.shields.io/badge/dynamic/json?url=https://copr.fedorainfracloud.org/api_3/build/list/%3Fownername%3Dinfiniti151%26projectname%3Dflatpak-apps%26limit%3D1&query=$.items[0].state&label=COPR&style=for-the-badge&logo=fedora&logoColor=white&color=%2351A2DA)](https://copr.fedorainfracloud.org/coprs/infiniti151/flatpak-apps/)
-[![Fedora Versions](https://img.shields.io/badge/Fedora-43%20%7C%2044%20%7C%2045%20%7C%20Rawhide%20%7C%20ELN-3c6eb4?style=for-the-badge&logo=fedora&logoColor=white)](https://fedoraproject.org/)
+[![Fedora Versions](https://img.shields.io/badge/Fedora-44%20%7C%2045%20%7C%20Rawhide%20%7C%20ELN-3c6eb4?style=for-the-badge&logo=fedora&logoColor=white)](https://fedoraproject.org/)
 ![Arch x86_64](https://img.shields.io/badge/Arch-x86__64-purple?style=for-the-badge)
 [![License](https://img.shields.io/github/license/Infiniti151/flatpak-apps?style=for-the-badge&logo=spdx&logoColor=white&color=yellow&label=License)](https://github.com/Infiniti151/flatpak-apps/blob/main/LICENSE)
 
@@ -141,7 +141,7 @@ These RPMs are ordinary packages that link against the libraries Fedora already 
 | words-game | <p align="center"><img src="https://codeberg.org/petsoi/words/raw/branch/main/data/icons/page.codeberg.petsoi.words.svg" width="48" alt="Words-Game" title="Have fun guessing Words" style="vertical-align:middle"></p> | [Flathub](https://flathub.org/en/apps/page.codeberg.petsoi.words) • [Codeberg](https://codeberg.org/petsoi/words) | 0.8.1 | [![COPR Status](https://copr.fedorainfracloud.org/coprs/infiniti151/flatpak-apps/package/words-game/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/infiniti151/flatpak-apps/package/words-game/) |
 
 > [!NOTE]
-> The failed builds are only for Fedora 43 and ELN because these applications require newer dependencies (such as GTK 4.22+ and Libadwaita 1.9+) that are not available in those repositories.
+> Failed builds are due to an older chroot—like Fedora 43 failing due to missing newer dependencies (such as GTK 4.22+ and Libadwaita 1.9+)—or due to the ELN chroot failing due to RHEL-aligned build rules and subset packaging differences.
 >
 > **Recommendation:** Upgrade to a newer Fedora release or use the **Flatpak** versions for these specific apps.
 

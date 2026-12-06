@@ -162,6 +162,7 @@ jobs:
           APP: ${{ matrix.app_name }}
           OLD_VER: ${{ matrix.old_ver }}
           NEW_VER: ${{ matrix.new_ver }}
+          CHANGELOG: ${{ steps.update.outputs.changelog }}
           COPR_URL: ${{ secrets.COPR_BASE_WEBHOOK_URL }}
         run: |
           BASE_URL=$(echo "$COPR_URL" | xargs)
@@ -180,9 +181,11 @@ jobs:
             exit 1
           fi
 
+          CHANGELOG_B64=$(printf '%s' "$CHANGELOG" | base64 | tr -d '\n')
+
           echo "Build ID: $BUILD_ID"
           mkdir -p copr-builds
-          echo "${APP}|${OLD_VER}|${NEW_VER}|${BUILD_ID}" > "copr-builds/${APP}.txt"
+          echo "${APP}|${OLD_VER}|${NEW_VER}|${BUILD_ID}|${CHANGELOG_B64}" > "copr-builds/${APP}.txt"
           echo -e "${COLOR_SUCCESS}==> [SUCCESS] Triggered COPR build!${COLOR_RESET}"
 
       - name: Upload COPR Build Metadata
