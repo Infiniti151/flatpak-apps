@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           recent-filter
-Version:        0.1.11
+Version:        0.1.12
 Release:        1%{?dist}
 Summary:        Exclude files and folders from recently used files
 License:        GPL-3.0-or-later
@@ -75,6 +75,9 @@ Paths can be specified using wildcards, just like in a .gitignore file. This mea
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Tue Dec 08 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.1.12-1
+- Fix service to run only a single instance
+
 * Mon Dec 07 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.1.11-1
 - Fix unit tests
 - Flatpak
