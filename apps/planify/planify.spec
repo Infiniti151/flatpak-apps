@@ -3,7 +3,7 @@
 %global         tag                 v%{version}
 
 Name:           planify
-Version:        4.21.2
+Version:        4.21.3
 Release:        1%{?dist}
 Summary:        Forget about forgetting things
 License:        GPL-3.0-or-later
@@ -145,6 +145,19 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_datadir}/vala/vapi/%{name}.*
 
 %changelog
+* Tue Dec 08 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.3-1
+- Planify 4.21.3 fixes data loss when restoring a backup, a crash after deleting all data, and reminders that didn't show up after the computer woke up.
+- New Features:
+- Labels can now be excluded in Filter by Labels: right-click a label to hide the tasks that have it.
+- Duplicated tasks are placed according to the "New task position" setting and briefly highlighted.
+- Planify restarts by itself after deleting all data.
+- Detected dates and priorities in the new task dialog now land on their button, and the date button reacts when a date arrives.
+- Fixes:
+- Fixed restoring a backup mixing the restored data with the existing data, which could lose or duplicate projects and tasks.
+- Fixed a crash when deleting all data, especially with "Run in background" turned on, and the window sometimes staying hidden afterwards.
+- Fixed reminders that came due while the computer was asleep only appearing after opening Planify.
+- ... (see upstream for full release notes)
+
 * Sat Dec 05 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.2-1
 - Planify 4.21.2 fixes reminders on recurring Todoist tasks and project creation on some CalDAV servers.
 - Fixed reminders on Todoist tasks firing again after a sync, and "Complete" in a reminder notification skipping occurrences of a recurring task.
