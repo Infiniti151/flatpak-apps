@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           dosage
-Version:        2.1.9
+Version:        2.1.10
 Release:        1%{?dist}
 Summary:        Keep track of your treatments
 License:        GPL-3.0-only
@@ -76,6 +76,9 @@ Features:
 %{_metainfodir}/%{app_id}.appdata.xml
 
 %changelog
+* Sun Dec 06 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.1.10-1
+- Updated translations
+
 * Thu Nov 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.1.9-1
 - Added Greek translation
 - Updated translations
