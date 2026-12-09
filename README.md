@@ -15,7 +15,7 @@ Collection of Flatpak apps packaged as native RPMs for Fedora Linux, available t
 > [!IMPORTANT]
 > Support is primarily targeted at current Fedora releases and Rawhide. Older supported Fedora releases (such as the lowest active version) and Fedora ELN are provided on a best-effort basis and are not treated as first-class targets.
 
-## Why
+## 💡 Why
 
 <img src="images/banner.png">
 
@@ -30,7 +30,7 @@ These RPMs are ordinary packages that link against the libraries Fedora already 
 >
 > **No Sandboxing & Rebuilds:** Native RPMs run without Flatpak's sandbox and link directly against Fedora's system libraries, so major Fedora updates can occasionally require a package rebuild.
 
-## App List
+## 📋 App List
 
 | App | Icon | Links | Version | COPR Build Status |
 | :---: | :---: | :---: | :---: | :---: |
@@ -146,14 +146,14 @@ These RPMs are ordinary packages that link against the libraries Fedora already 
 >
 > **Recommendation:** Upgrade to a newer Fedora release or use the **Flatpak** versions for these specific apps.
 
-## App-specific Notes
+## 📝 App-specific Notes
 
 | App | Icon | Notes |
 | :---: | :---: | :--- |
 | Collector | <p align="center"><img src="https://raw.githubusercontent.com/mijorus/collector/master/data/icons/hicolor/scalable/apps/it.mijorus.collector.svg" width="48" alt="Collector" title="Drag and Drop to the next level" style="vertical-align:middle"></p> | <ul><li>For the gnome-extension, use [infiniti151/gnome-shell-extension-collector](https://github.com/Infiniti151/gnome-shell-extension-collector) as the original one only works on GNOME 45</li></ul> |
 
 
-## Installation
+## 🚀 Installation
 
 ### Enable Copr repo
 
@@ -163,7 +163,7 @@ These RPMs are ordinary packages that link against the libraries Fedora already 
 
    `sudo dnf install <app>`
 
-## Browsing Packages
+## 🔎 Browsing Packages
 
 You can list everything in the repo from the terminal. This needs `copr-cli` and `jq`, and no Copr account:
 
@@ -198,6 +198,6 @@ curl -sL https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/libs/<l
 > [!TIP]
 > Pipe the output into `less` (or `bat -l spec`) to page through long spec files.
 
-## License
+## 📜 License
 
 This packaging repository (`flatpak-apps`) is licensed under the terms of the [LICENSE](LICENSE) file in this repository. Individual applications in the [App List](#app-list) are distributed under their respective upstream open-source licenses; check each project's repository or installed package metadata (`rpm -qi <app>`) for details.
