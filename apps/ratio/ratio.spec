@@ -1,6 +1,6 @@
-%global         app_id          com.markwyner.ratio
-%global         forgeurl        https://codeberg.org/markwyner/ratio-for-linux
-%global         tag             v%{version}
+%global         app_id        com.markwyner.ratio
+%global         forgeurl      https://codeberg.org/markwyner/ratio-for-linux
+%global         commit        998ff7bb6e3568a060d8e8158d696aa8ab13d6d5
 
 Name:           ratio
 Version:        1.0.6
@@ -62,7 +62,10 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_appsdir}/%{app_id}.desktop
 %{_metainfodir}/%{app_id}.metainfo.xml
 %{_scalableiconsdir}/%{app_id}.svg
+%{_scalableiconsdir}/%{app_id}-symbolic.svg
 
 %changelog
-* Tue Nov 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.6-1
-- Update to 1.0.6
+* Wed Dec 09 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.6-1
+- Updated GTK4 window chrome to libadwaita
+- Updated app icon and summary for improved Flathub listing
+- Updated screenshots for Flathub listing
