@@ -79,6 +79,10 @@ def check_app(app):
     if not old_ver:
         return None
 
+    if not app.get('auto-update', True):
+        print(f"{CYAN}[SKIP] {app_name}: {old_ver}{RESET}")
+        return None
+
     # 2. Get APP_ID
     app_id = get_app_id(spec_path)
     if not app_id:
@@ -110,10 +114,10 @@ def check_app(app):
         app['raw_new_ver'] = raw_new_ver
         app['app_id'] = app_id
         app['tag'] = resolve_tag(spec_path, clean_new_ver, raw_new_ver)
-        print(f"{YELLOW}[INFO] Update found for {app_name}: {old_ver} -> {clean_new_ver}{RESET}")
+        print(f"{YELLOW}[UPDATE] {app_name}: {old_ver} -> {clean_new_ver}{RESET}")
         return app
     else:
-        print(f"{GREEN}[OK] {app_name} is up to date ({old_ver}){RESET}")
+        print(f"{GREEN}[OK] {app_name}: {old_ver}{RESET}")
         return None
 
 def main():

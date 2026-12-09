@@ -383,11 +383,16 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
         print(f"{CYAN}[Step 2/2] Matrix entry for '{app_name}' already exists in apps.json. Skipping matrix update.{RESET}")
         return
 
+    auto_update = True
+    if existing_index is not None:
+        auto_update = matrix[existing_index].get("auto-update", True)
+
     new_entry = {
         "app_name": app_name,
         "upstream_repo": upstream_repo,
         "provider": platform,
         "instance": host if platform == "gitlab" else "",
+        "auto-update": auto_update,
     }
 
     if existing_index is None:

@@ -3,630 +3,742 @@
         "app_name": "aerion",
         "upstream_repo": "hkdb/aerion",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "amberol",
         "upstream_repo": "World/amberol",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "biblioteca",
         "upstream_repo": "sonnyp/Biblioteca",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "blanket",
         "upstream_repo": "rafaelmardojai/blanket",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "bmi",
         "upstream_repo": "philippkosarev/bmi",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "boatswain",
         "upstream_repo": "World/boatswain",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "bobby",
         "upstream_repo": "hbons/Bobby",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "bouncer",
         "upstream_repo": "justinrdonnelly/bouncer",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "calligraphy",
         "upstream_repo": "GeopJr/calligraphy",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "censor",
         "upstream_repo": "censor/censor",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "chess-clock",
         "upstream_repo": "World/chess-clock",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "citations",
         "upstream_repo": "World/citations",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "clairvoyant",
         "upstream_repo": "cassidyjames/clairvoyant",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "clicker",
         "upstream_repo": "eyekay/clicker",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "collector",
         "upstream_repo": "mijorus/collector",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "collision",
         "upstream_repo": "GeopJr/collision",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "commit",
         "upstream_repo": "sonnyp/Commit",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "concessio",
         "upstream_repo": "ronniedroid/concessio",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "coronet",
         "upstream_repo": "petsoi/coronet",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "crosspipe",
         "upstream_repo": "dp0sk/Crosspipe",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "decoder",
         "upstream_repo": "World/decoder",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "deep-dive",
         "upstream_repo": "tanaybhomia/DeepDive",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "diveboard",
         "upstream_repo": "baarkerlounger/diveboard-gtk",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "door-knocker",
         "upstream_repo": "tytan652/door-knocker",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "dosage",
         "upstream_repo": "diegopvlk/Dosage",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "drum-machine",
         "upstream_repo": "Revisto/drum-machine",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "eartag",
         "upstream_repo": "World/eartag",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "egghead",
         "upstream_repo": "josephmawa/Egghead",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "elastic",
         "upstream_repo": "World/elastic",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "embellish",
         "upstream_repo": "getnf/embellish",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "emblem",
         "upstream_repo": "World/design",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "emergency-alerts",
         "upstream_repo": "leolost2605/emergency-alerts",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "encoding-explorer",
         "upstream_repo": "josephmawa/EncodingExplorer",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "exchange",
         "upstream_repo": "shonebinu/Exchange",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "exercise-timer",
         "upstream_repo": "World/exercise-timer",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "extension-manager",
         "upstream_repo": "mjakeman/extension-manager",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "eyedropper",
         "upstream_repo": "finefindus/eyedropper",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "flattool-ignition",
         "upstream_repo": "flattool/ignition",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "floodit",
         "upstream_repo": "tfuxu/floodit",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "forge-sparks",
         "upstream_repo": "rafaelmardojai/forge-sparks",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "fretboard",
         "upstream_repo": "bragefuglseth/fretboard",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "geopard",
         "upstream_repo": "ranfdev/Geopard",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "gitte",
         "upstream_repo": "ckruse/gitte",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "graphs",
         "upstream_repo": "World/Graphs",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "griddle",
         "upstream_repo": "petsoi/griddle",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "halftone",
         "upstream_repo": "tfuxu/Halftone",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "hieroglyphic",
         "upstream_repo": "FineFindus/Hieroglyphic",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "hunt-game",
         "upstream_repo": "SwordPuffin/Hunt",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "icon-library",
         "upstream_repo": "World/design",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "iconic",
         "upstream_repo": "youpie/Iconic",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "identity",
         "upstream_repo": "YaLTeR/identity",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "inscriptions",
         "upstream_repo": "elly-code/inscriptions",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "jogger",
         "upstream_repo": "baarkerlounger/jogger",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "junction",
         "upstream_repo": "sonnyp/Junction",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "keypunch",
         "upstream_repo": "bragefuglseth/keypunch",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "konbucase",
         "upstream_repo": "ryonakano/konbucase",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "laser",
         "upstream_repo": "andreasknoben/laser",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "lenspect",
         "upstream_repo": "vmkspv/lenspect",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "lorem",
         "upstream_repo": "World/design",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "lyricade",
         "upstream_repo": "weiteck/lyricade",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "memerist",
         "upstream_repo": "vani-tty1/memerist",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "missioncenter",
         "upstream_repo": "mission-center-devs/mission-center",
         "provider": "gitlab",
-        "instance": "gitlab.com"
+        "instance": "gitlab.com",
+        "auto-update": true
     },
     {
         "app_name": "morse",
         "upstream_repo": "teacond/Morse",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "mousam",
         "upstream_repo": "amit9838/mousam",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "mundi",
         "upstream_repo": "nacho/mundi",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "netpeek",
         "upstream_repo": "ZingyTomato/NetPeek",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "netsleuth",
         "upstream_repo": "vmkspv/netsleuth",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "newsflash",
         "upstream_repo": "news-flash/news_flash_gtk",
         "provider": "gitlab",
-        "instance": "gitlab.com"
+        "instance": "gitlab.com",
+        "auto-update": true
     },
     {
         "app_name": "nucleus",
         "upstream_repo": "lo-vely/nucleus",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "obfuscate",
         "upstream_repo": "World/obfuscate",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "panapidas",
         "upstream_repo": "eltonarodrigues/panapidas",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "picker",
         "upstream_repo": "mezoahmedii/picker",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "pigment",
         "upstream_repo": "Jeffser/Pigment",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "pins",
         "upstream_repo": "fabrialberio/Pins",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "planify",
         "upstream_repo": "alainm23/planify",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "pods",
         "upstream_repo": "marhkb/Pods",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "pully",
         "upstream_repo": "petsoi/pully",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "pwvucontrol",
         "upstream_repo": "saivert/pwvucontrol",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "queue",
         "upstream_repo": "dprietob/queue",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "raider",
         "upstream_repo": "ADBeveridge/raider",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "railway",
         "upstream_repo": "schmiddi-on-mobile/railway",
         "provider": "gitlab",
-        "instance": "gitlab.com"
+        "instance": "gitlab.com",
+        "auto-update": true
     },
     {
         "app_name": "ratio",
         "upstream_repo": "markwyner/ratio-for-linux",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": false
+    },
+    {
+        "app_name": "recall",
+        "upstream_repo": "basshift/Recall",
+        "provider": "github",
+        "instance": "",
+        "auto-update": false
     },
     {
         "app_name": "recent-filter",
         "upstream_repo": "Unrud/recent-filter",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "reco",
         "upstream_repo": "ryonakano/reco",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "rustdiff",
         "upstream_repo": "jereok91/rustdiff",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "scribble",
         "upstream_repo": "petsoi/scribble",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "share-preview",
         "upstream_repo": "rafaelmardojai/share-preview",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "shortwave",
         "upstream_repo": "World/Shortwave",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "sitra",
         "upstream_repo": "sitraorg/sitra",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "spellingbee",
         "upstream_repo": "josephmawa/SpellingBee",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "splices",
         "upstream_repo": "SwordPuffin/Splices",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "sudoku",
         "upstream_repo": "sepehr-rs/Sudoku",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "tags",
         "upstream_repo": "phastmike/tags",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "tally",
         "upstream_repo": "vtrlx/tally",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "text-compare",
         "upstream_repo": "josephmawa/TextCompare",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "text-pieces",
         "upstream_repo": "liferooter/textpieces",
         "provider": "gitlab",
-        "instance": "gitlab.com"
+        "instance": "gitlab.com",
+        "auto-update": true
     },
     {
         "app_name": "tomatillo",
         "upstream_repo": "diegopvlk/Tomatillo",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "transition",
         "upstream_repo": "grinka/transition",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "video-trimmer",
         "upstream_repo": "YaLTeR/video-trimmer",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "warehouse",
         "upstream_repo": "flattool/warehouse",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "warp",
         "upstream_repo": "World/warp",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "webfont-kit-generator",
         "upstream_repo": "rafaelmardojai/webfont-kit-generator",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "whisper",
         "upstream_repo": "mijorus/whisper",
         "provider": "github",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     },
     {
         "app_name": "wildcard",
         "upstream_repo": "World/Wildcard",
         "provider": "gitlab",
-        "instance": "gitlab.gnome.org"
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
     },
     {
         "app_name": "words-game",
         "upstream_repo": "petsoi/words",
         "provider": "codeberg",
-        "instance": ""
+        "instance": "",
+        "auto-update": true
     }
 ]
