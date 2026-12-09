@@ -30,6 +30,7 @@ These RPMs are ordinary packages that link against the libraries Fedora already 
 >
 > **No Sandboxing & Rebuilds:** Native RPMs run without Flatpak's sandbox and link directly against Fedora's system libraries, so major Fedora updates can occasionally require a package rebuild.
 
+<a id="app-list"></a>
 ## 📋 App List
 
 | App | Icon | Links | Version | COPR Build Status |
