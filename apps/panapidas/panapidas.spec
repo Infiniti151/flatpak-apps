@@ -5,7 +5,7 @@
 %global         debug_package %{nil}
 
 Name:           panapidas
-Version:        1.0.0
+Version:        1.1.0
 Release:        1%{?dist}
 Summary:        HTTP client for APIs
 License:        GPL-3.0-only AND MIT
@@ -92,6 +92,19 @@ pip3 install --no-deps --no-build-isolation --ignore-installed \
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Wed Dec 09 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
+- 1.1.0
+- Create a page to expand request response body
+- Show horizontal scroll in textview
+- Add empty state when has no env created
+- Fixed sidebar expand to allow click in all itema area
+- Fixed an issue where a group of variables would disappear upon saving.
+- Fixed an issue where a group of variables appears after deletion.
+- Fixed exception error when is a invalid script
+- Fixed wrong button css on rename popover
+- Apply correct style when change system theme
+- ... (see upstream for full release notes)
+
 * Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.0-1
 - First Release
 - Create requests
