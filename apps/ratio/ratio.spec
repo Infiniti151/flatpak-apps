@@ -39,7 +39,7 @@ myself, but it is also my gift to you. (There’s also a macOS version available
 %forgesetup
 
 %build
-%make_build PREFIX=%{_prefix}
+# Nothing to compile for this noarch Python application
 
 %install
 %make_install PREFIX=%{_prefix}
