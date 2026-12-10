@@ -35,6 +35,8 @@ USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-
 
 FORGE_LABELS = {"github": "GitHub", "gitlab": "GitLab", "codeberg": "Codeberg"}
 
+DEFAULT_BRANCHES = ("main", "master")
+
 class SpecError(Exception):
     """Raised when an app's spec file is missing or incomplete."""
 
@@ -59,6 +61,40 @@ def format_title(summary):
     """Capitalise only the first letter of the spec Summary."""
     return summary[:1].upper() + summary[1:] if summary else ""
 
+def _tag_exists(platform, host, owner, repo, tag):
+    """Return True if a tag ref exists in the upstream repository."""
+    encoded_tag = quote(tag, safe="")
+    if platform == "github":
+        url = f"https://api.github.com/repos/{owner}/{repo}/git/ref/tags/{encoded_tag}"
+        return fetch_json(url) is not None
+    if platform == "gitlab":
+        encoded_project = f"{owner}%2F{repo}"
+        url = f"https://{host}/api/v4/projects/{encoded_project}/repository/tags/{encoded_tag}"
+        return fetch_json(url) is not None
+    if platform == "codeberg":
+        url = f"https://codeberg.org/api/v1/repos/{owner}/{repo}/tags/{encoded_tag}"
+        return fetch_json(url) is not None
+    return False
+
+
+def _detect_default_branch(platform, host, owner, repo):
+    """Return 'main' or 'master' if either branch exists, else 'main'."""
+    for branch in DEFAULT_BRANCHES:
+        encoded_branch = quote(branch, safe="")
+        if platform == "github":
+            url = f"https://api.github.com/repos/{owner}/{repo}/branches/{encoded_branch}"
+        elif platform == "gitlab":
+            encoded_project = f"{owner}%2F{repo}"
+            url = f"https://{host}/api/v4/projects/{encoded_project}/repository/branches/{encoded_branch}"
+        elif platform == "codeberg":
+            url = f"https://codeberg.org/api/v1/repos/{owner}/{repo}/branches/{encoded_branch}"
+        else:
+            return "main"
+
+        if fetch_json(url) is not None:
+            return branch
+
+    return "main"
 
 def parse_spec_file(spec_path):
     """Parses Name, Version, Summary, %global forgeurl, %global app_id, and URL from the spec file."""
@@ -149,7 +185,8 @@ def build_raw_url(platform, host, owner, repo, ref, path):
     if platform == "gitlab":
         return f"https://{host}/{owner}/{repo}/-/raw/{ref}/{path}"
     if platform == "codeberg":
-        return f"https://codeberg.org/{owner}/{repo}/raw/tag/{ref}/{path}"
+        ref_kind = "branch" if ref in DEFAULT_BRANCHES else "tag"
+        return f"https://codeberg.org/{owner}/{repo}/raw/{ref_kind}/{ref}/{path}"
     return f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}"
 
 def score_icon(path, filename, icon_regex):
@@ -236,6 +273,16 @@ def get_fallback_icon(platform, host, owner, repo, ref, app_name, app_id=""):
                     return candidate
     return None
 
+def _detect_platform(host):
+    if host == "github.com" or host.endswith(".github.com"):
+        return "github", host
+    if "gitlab" in host or host == "gitlab.gnome.org":
+        return "gitlab", host
+    if host == "codeberg.org" or host.endswith(".codeberg.org"):
+        return "codeberg", host
+    return "github", host
+
+
 def get_icon_url(url, app_name, app_id="", ref=""):
     """Scans repository tree using APIs to locate an application icon."""
     parsed = urlparse(url)
@@ -258,13 +305,39 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     pattern = r"(^|\.)(" + "|".join(re.escape(c) for c in candidates) + r")\.(svg|png)$"
     icon_regex = re.compile(pattern, re.IGNORECASE)
 
-    platform, ref, tree_entries, instance_host = get_platform_details(host, owner, repo, ref)
-    if not tree_entries:
-        print(f"{YELLOW}Warning: no repository tree for {owner}/{repo} at '{ref}'; falling back to guessed icon paths.{RESET}", file=sys.stderr)
+    platform, instance_host = _detect_platform(host)
+    target_ref = ref
+    if ref and not _tag_exists(platform, instance_host, owner, repo, ref):
+        target_ref = _detect_default_branch(platform, instance_host, owner, repo)
+        print(
+            f"{YELLOW}Warning: tag '{ref}' not found for {owner}/{repo}; "
+            f"searching '{target_ref}' branch instead (consider using %global commit in spec).{RESET}",
+            file=sys.stderr,
+        )
 
-    best_url = find_best_icon(tree_entries, icon_regex, platform, instance_host, owner, repo, ref)
+    _, resolved_ref, tree_entries, instance_host = get_platform_details(
+        instance_host, owner, repo, target_ref
+    )
+    if not tree_entries:
+        print(
+            f"{YELLOW}Warning: no repository tree for {owner}/{repo} at '{resolved_ref}'; "
+            f"falling back to guessed icon paths.{RESET}",
+            file=sys.stderr,
+        )
+
+    best_url = find_best_icon(
+        tree_entries, icon_regex, platform, instance_host, owner, repo, resolved_ref
+    )
     if not best_url:
-        best_url = get_fallback_icon(platform, instance_host, owner, repo, ref, app_name, app_id)
+        if tree_entries:
+            print(
+                f"{YELLOW}Warning: no matching icon in tree for {owner}/{repo} at '{resolved_ref}'; "
+                f"trying guessed icon paths.{RESET}",
+                file=sys.stderr,
+            )
+        best_url = get_fallback_icon(
+            platform, instance_host, owner, repo, resolved_ref, app_name, app_id
+        )
 
     return best_url, platform, f"{owner}/{repo}", host
 
@@ -290,7 +363,10 @@ def find_app_list_bounds(readme_lines, heading="App List"):
 
     start is the line after the heading; end is the next '## ' heading (or EOF).
     """
-    heading_pattern = re.compile(r"^##\s+" + re.escape(heading) + r"\s*$", re.IGNORECASE)
+    heading_pattern = re.compile(
+        r"^##\s+(?:[^\w\s]+\s+)?" + re.escape(heading) + r"\s*$",
+        re.IGNORECASE,
+    )
     start = next((i for i, line in enumerate(readme_lines) if heading_pattern.match(line.strip())), None)
     if start is None:
         raise SpecError(f"Could not find a '## {heading}' section in README.md")
@@ -300,7 +376,6 @@ def find_app_list_bounds(readme_lines, heading="App List"):
         len(readme_lines),
     )
     return start + 1, end
-
 
 def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summary="", platform="github", force=False):
     """Step 1: Inserts or replaces a sorted application entry in the README's '## App List' table."""
