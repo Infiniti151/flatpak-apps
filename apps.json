@@ -301,6 +301,13 @@
         "auto-update": true
     },
     {
+        "app_name": "gradia",
+        "upstream_repo": "AlexanderVanhee/Gradia",
+        "provider": "github",
+        "instance": "",
+        "auto-update": false
+    },
+    {
         "app_name": "graphs",
         "upstream_repo": "World/Graphs",
         "provider": "gitlab",
