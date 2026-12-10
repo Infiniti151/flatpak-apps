@@ -22,26 +22,37 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          TYPE_SECTION=$(echo "$PR_BODY" | sed -n '/## ⚒️ Type of Change/,/## 🧪 Quality Checklist/p')
-          TYPE_CHECKED=$(echo "$TYPE_SECTION" | grep -c '^[[:space:]]*-[[:space:]]*\[[xX]\]' || true)
+          TYPE_SECTION=$(sed -n '/## ⚒️ Type of Change/,/## 🧪 Quality Checklist/p' <<< "$PR_BODY")
+          TYPE_CHECKED=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX]\]' <<< "$TYPE_SECTION" || true)
 
-          if [ "$TYPE_CHECKED" -lt 1 ]; then
+          if (( TYPE_CHECKED < 1 )); then
             echo "❌ ERROR: You must select at least one 'Type of Change'."
             exit 1
           fi
 
-          if echo "$TYPE_SECTION" | grep -iq '\[[xX]\].*New App:'; then
-            echo "pr_type=new_app" >> "$GITHUB_OUTPUT"
+          HAS_NEW_APP=false
+          HAS_NEW_LIB=false
+
+          if grep -qiE '\[[xX]\].*New App:' <<< "$TYPE_SECTION"; then
+            HAS_NEW_APP=true
             echo "ℹ️ PR Type includes: New App"
-          else
-            echo "ℹ️ PR Type: not a New App"
           fi
 
-          QUALITY_SECTION=$(echo "$PR_BODY" | sed -n '/## 🧪 Quality Checklist/,/## 🔗 Related Issue/p')
-          QUALITY_TOTAL=$(echo "$QUALITY_SECTION" | grep -c '^[[:space:]]*-[[:space:]]*\[' || true)
-          QUALITY_CHECKED=$(echo "$QUALITY_SECTION" | grep -c '^[[:space:]]*-[[:space:]]*\[[xX]\]' || true)
+          if grep -qiE '\[[xX]\].*New Library:' <<< "$TYPE_SECTION"; then
+            HAS_NEW_LIB=true
+            echo "ℹ️ PR Type includes: New Library"
+          fi
 
-          if [ "$QUALITY_CHECKED" -ne 4 ] || [ "$QUALITY_CHECKED" -ne "$QUALITY_TOTAL" ]; then
+          {
+            echo "has_new_app=$HAS_NEW_APP"
+            echo "has_new_lib=$HAS_NEW_LIB"
+          } >> "$GITHUB_OUTPUT"
+
+          QUALITY_SECTION=$(sed -n '/## 🧪 Quality Checklist/,/## 🔗 Related Issue/p' <<< "$PR_BODY")
+          QUALITY_TOTAL=$(grep -cE '^[[:space:]]*-[[:space:]]*\[' <<< "$QUALITY_SECTION" || true)
+          QUALITY_CHECKED=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX]\]' <<< "$QUALITY_SECTION" || true)
+
+          if (( QUALITY_CHECKED != 4 || QUALITY_CHECKED != QUALITY_TOTAL )); then
             echo "❌ ERROR: All items in 'Quality Checklist' MUST be checked ($QUALITY_CHECKED/$QUALITY_TOTAL)."
             exit 1
           fi
@@ -49,78 +60,154 @@ jobs:
       - name: Validate Spec File Standards
         env:
           BASE_REF: ${{ github.base_ref }}
-          PR_TYPE: ${{ steps.checklist.outputs.pr_type }}
+          HAS_NEW_APP: ${{ steps.checklist.outputs.has_new_app }}
+          HAS_NEW_LIB: ${{ steps.checklist.outputs.has_new_lib }}
         run: |
-          # Added/modified (not deleted) .spec files in apps/ in this PR
-          SPEC_FILES=$(git diff --name-only --diff-filter=d "origin/${BASE_REF}...HEAD" -- 'apps/*.spec' || true)
+          # Added/modified (not deleted) .spec files in apps/ and libs/ in this PR
+          mapfile -t SPEC_FILES < <(
+            git diff --name-only --diff-filter=d "origin/${BASE_REF}...HEAD" -- \
+              'apps/*/*.spec' 'libs/*/*.spec' || true
+          )
 
-          if [ -z "$SPEC_FILES" ]; then
-            if [ "$PR_TYPE" = "new_app" ]; then
+          if (( ${#SPEC_FILES[@]} == 0 )); then
+            if [[ "$HAS_NEW_APP" == "true" ]]; then
               echo "❌ ERROR: 'New App' selected, but no new .spec file was found in apps/."
               exit 1
             fi
-            echo "ℹ️ No .spec files in apps/ changed in this PR."
+            if [[ "$HAS_NEW_LIB" == "true" ]]; then
+              echo "❌ ERROR: 'New Library' selected, but no new .spec file was found in libs/."
+              exit 1
+            fi
+            echo "ℹ️ No .spec files in apps/ or libs/ changed in this PR."
             exit 0
           fi
 
           FAILED=0
-          NEW_COUNT=0
+          NEW_APP_COUNT=0
+          NEW_LIB_COUNT=0
+          APPS_JSON_CHECKED=false
 
-          for SPEC in $SPEC_FILES; do
-            VERSION_VAL=$(grep -i '^[[:space:]]*Version:' "$SPEC" | head -n1 | awk '{print $2}')
+          for SPEC in "${SPEC_FILES[@]}"; do
+            [[ -f "$SPEC" ]] || continue
 
-            if grep -q '^[[:space:]]*%changelog' "$SPEC"; then
+            IS_NEW=false
+            if ! git cat-file -e "origin/${BASE_REF}:${SPEC}" 2>/dev/null; then
+              IS_NEW=true
+            fi
+
+            IS_LIB=false
+            if [[ "$SPEC" == libs/* ]]; then
+              IS_LIB=true
+              AUTO_UPDATE="false"
+              if [[ "$IS_NEW" == "true" ]]; then
+                ((NEW_LIB_COUNT++))
+              fi
+            else
+              if [[ "$APPS_JSON_CHECKED" == false ]]; then
+                if [[ ! -f "apps.json" ]]; then
+                  echo "❌ ERROR: apps.json not found."
+                  exit 1
+                fi
+                APPS_JSON_CHECKED=true
+              fi
+
+              APP_NAME=$(basename "$(dirname "$SPEC")")
+              [[ "$APP_NAME" == "apps" ]] && APP_NAME=$(basename "$SPEC" .spec)
+
+              mapfile -t AUTO_UPDATE_MATCHES < <(
+                jq -r --arg name "$APP_NAME" '
+                  .[] | select(.app_name == $name) | ."auto-update"
+                ' apps.json
+              )
+
+              if (( ${#AUTO_UPDATE_MATCHES[@]} == 0 )); then
+                echo "❌ ERROR in $SPEC: Could not find '$APP_NAME' in apps.json."
+                FAILED=1
+                continue
+              fi
+
+              if (( ${#AUTO_UPDATE_MATCHES[@]} > 1 )); then
+                echo "❌ ERROR in $SPEC: Duplicate entries for '$APP_NAME' in apps.json."
+                FAILED=1
+                continue
+              fi
+
+              AUTO_UPDATE="${AUTO_UPDATE_MATCHES[0]}"
+              if [[ -z "$AUTO_UPDATE" || "$AUTO_UPDATE" == "null" ]]; then
+                echo "❌ ERROR in $SPEC: Missing or null auto-update entry for '$APP_NAME' in apps.json."
+                FAILED=1
+                continue
+              fi
+
+              if [[ "$IS_NEW" == "true" ]]; then
+                ((NEW_APP_COUNT++))
+              fi
+            fi
+
+            VERSION_VAL=$(awk -F: 'tolower($1) ~ /^[[:space:]]*version$/ {
+              gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2)
+              split($2, parts, /[[:space:]]+/)
+              print parts[1]
+              exit
+            }' "$SPEC")
+
+            if grep -qE '^[[:space:]]*%changelog' "$SPEC"; then
               HAS_CHANGELOG=true
             else
               HAS_CHANGELOG=false
             fi
 
-            # A spec is an existing app's if the file already exists on the base branch
-            if git cat-file -e "origin/${BASE_REF}:${SPEC}" 2>/dev/null; then
-              echo "==> $SPEC: existing app, checking update standards..."
-
-              # 1. Version must have moved past the new-app placeholder
-              if [ -z "$VERSION_VAL" ] || [ "$VERSION_VAL" = "0" ]; then
-                echo "❌ ERROR in $SPEC: Existing app Version must not be 0 (found Version: ${VERSION_VAL:-<none>})."
-                FAILED=1
-              else
-                echo "✅ Version validation passed ($VERSION_VAL)."
-              fi
-
-              # 2. %changelog must exist
-              if [ "$HAS_CHANGELOG" = false ]; then
-                echo "❌ ERROR in $SPEC: Existing app is missing its '%changelog' section."
-                echo "Do not remove it; changelogs are handled by our workflow."
-                FAILED=1
-              else
-                echo "✅ %changelog section found."
-              fi
+            if [[ "$IS_LIB" == true ]]; then
+              echo "==> $SPEC: library spec (manual rules), checking spec standards..."
             else
-              NEW_COUNT=$((NEW_COUNT + 1))
-              echo "==> $SPEC: new app, checking New App compliance..."
-
-              # 1. Version must be exactly 0
-              if [[ "$VERSION_VAL" != "0" ]]; then
-                echo "❌ ERROR in $SPEC: New App initial Version must be exactly 0 (found Version: ${VERSION_VAL:-<none>})."
-                echo "Please set 'Version: 0' in the spec file."
-                FAILED=1
-              else
-                echo "✅ Version validation passed ($VERSION_VAL)."
-              fi
-
-              # 2. %changelog must NOT be present
-              if [ "$HAS_CHANGELOG" = true ]; then
-                echo "❌ ERROR in $SPEC: Found '%changelog' section."
-                echo "Changelogs are handled automatically in our workflow. Please remove the %changelog section."
-                FAILED=1
-              else
-                echo "✅ No %changelog section found."
-              fi
+              echo "==> $SPEC: auto-update=$AUTO_UPDATE, checking spec standards..."
             fi
+
+            case "$AUTO_UPDATE" in
+              true)
+                if [[ "$VERSION_VAL" != "0" ]]; then
+                  echo "❌ ERROR in $SPEC: auto-update is true, so Version must be 0 (found: ${VERSION_VAL:-<none>})."
+                  FAILED=1
+                else
+                  echo "✅ Version validation passed (0)."
+                fi
+
+                if [[ "$HAS_CHANGELOG" == true ]]; then
+                  echo "❌ ERROR in $SPEC: auto-update is true, so %changelog must NOT be present."
+                  FAILED=1
+                else
+                  echo "✅ No %changelog section found."
+                fi
+                ;;
+              false)
+                if [[ -z "$VERSION_VAL" || "$VERSION_VAL" == "0" ]]; then
+                  echo "❌ ERROR in $SPEC: manual spec Version must not be 0 (found: ${VERSION_VAL:-<none>})."
+                  FAILED=1
+                else
+                  echo "✅ Version validation passed ($VERSION_VAL)."
+                fi
+
+                if [[ "$HAS_CHANGELOG" == false ]]; then
+                  echo "❌ ERROR in $SPEC: manual spec must include a %changelog section."
+                  FAILED=1
+                else
+                  echo "✅ %changelog section found."
+                fi
+                ;;
+              *)
+                echo "❌ ERROR in $SPEC: Invalid auto-update value '$AUTO_UPDATE' for '$APP_NAME' in apps.json (expected true or false)."
+                FAILED=1
+                ;;
+            esac
           done
 
-          if [ "$PR_TYPE" = "new_app" ] && [ "$NEW_COUNT" -eq 0 ]; then
-            echo "❌ ERROR: 'New App' selected, but every changed .spec file already exists in apps/."
+          if [[ "$HAS_NEW_APP" == "true" && NEW_APP_COUNT -eq 0 ]]; then
+            echo "❌ ERROR: 'New App' selected, but no new .spec file was added in apps/."
+            FAILED=1
+          fi
+
+          if [[ "$HAS_NEW_LIB" == "true" && NEW_LIB_COUNT -eq 0 ]]; then
+            echo "❌ ERROR: 'New Library' selected, but no new .spec file was added in libs/."
             FAILED=1
           fi
 
