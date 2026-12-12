@@ -4,7 +4,7 @@
 %global         __brp_mangle_shebangs_exclude_from ^/usr/src/debug/.*$
 
 Name:           scribble
-Version:        1.16.1
+Version:        1.17.0
 Release:        1%{?dist}
 Summary:        Take handwritten notes and homework
 License:        GPL-3
@@ -79,6 +79,12 @@ Made for a pen and a touchscreen used together: the pen draws, and your finger p
 %{_metainfodir}/*.metainfo.xml
 
 %changelog
+* Sat Dec 12 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.17.0-1
+- Take photos and screenshots straight into Scribble.
+- A new My Photos folder in the Pictures panel, with a Take Picture button that turns the window into a camera: the rear camera is preselected, you can switch cameras, zoom digitally with a slider and take the photo
+- Take Screenshot uses the desktop's screenshot tool and keeps the result in My Photos
+- The Take Picture, Take Screenshot and Add Selection buttons sit below the search box, and a new photo, screenshot or sticker opens its folder
+
 * Wed Dec 02 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.16.1-1
 - A small release with a focus mode shortcut and steadier copied pages.
 - Ctrl+F switches focus mode on and off
