@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           laser
-Version:        0.5.0
+Version:        0.5.1
 Release:        1%{?dist}
 Summary:        Rip CDs with ease
 License:        GPL-3.0-or-later
@@ -90,6 +90,12 @@ Features:
 
 
 %changelog
+* Sat Dec 12 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.5.1-1
+- Bug fixes:
+- Added test suite (courtesy of Bernhard Steinheber)
+- Fixed track numbers and counts (Bernhard Steinheber)
+- Fixed mistakes in rip button enable/disable logic (Bernhard Steinheber)
+
 * Fri Sep 04 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.5.0-1
 - New features:
 - Rip to binary or audio images with cue file
