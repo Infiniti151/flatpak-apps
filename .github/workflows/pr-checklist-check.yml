@@ -100,7 +100,7 @@ jobs:
               IS_LIB=true
               AUTO_UPDATE="false"
               if [[ "$IS_NEW" == "true" ]]; then
-                ((NEW_LIB_COUNT++))
+                ((++NEW_LIB_COUNT))
               fi
             else
               if [[ "$APPS_JSON_CHECKED" == false ]]; then
@@ -140,7 +140,7 @@ jobs:
               fi
 
               if [[ "$IS_NEW" == "true" ]]; then
-                ((NEW_APP_COUNT++))
+                ((++NEW_APP_COUNT))
               fi
             fi
 
