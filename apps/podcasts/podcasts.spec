@@ -6,7 +6,7 @@
 %global         tag           %{version}
 
 Name:           podcasts
-Version:        0
+Version:        25.3
 Release:        1%{?dist}
 Summary:        Listen to your favorite shows
 License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND MPL-2.0 AND Unicode-3.0
@@ -83,3 +83,6 @@ rm %{buildroot}%{_scalableiconsdir}/%{app_id}.Devel.svg
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.appdata.xml
 
+%changelog
+* Sat Dec 12 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 25.3-1
+- Episode chapters are here! Additionally this release comes with minor performance improvements, and interface polish including description styling and the new shortcuts dialog.
