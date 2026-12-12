@@ -287,6 +287,13 @@
         "auto-update": true
     },
     {
+        "app_name": "game-of-life",
+        "upstream_repo": "sixpounder/game-of-life",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "geopard",
         "upstream_repo": "ranfdev/Geopard",
         "provider": "github",
