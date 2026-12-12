@@ -532,6 +532,13 @@
         "auto-update": true
     },
     {
+        "app_name": "podcasts",
+        "upstream_repo": "World/podcasts",
+        "provider": "gitlab",
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
+    },
+    {
         "app_name": "pods",
         "upstream_repo": "marhkb/Pods",
         "provider": "github",
