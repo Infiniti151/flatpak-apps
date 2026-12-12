@@ -18,6 +18,7 @@ BuildRequires:  appstream
 BuildRequires:  cargo
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
+BuildRequires:  desktop-rpm-macros
 BuildRequires:  gettext
 BuildRequires:  git-core
 BuildRequires:  glibc-langpack-en
