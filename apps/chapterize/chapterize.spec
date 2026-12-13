@@ -4,7 +4,7 @@
 %global         python_ffmpeg_ver 2.0.12
 
 Name:           chapterize
-Version:        0
+Version:        2026.0.6
 Release:        1%{?dist}
 Summary:        Create and edit audiobooks
 License:        GPL-3.0-or-later AND MIT
@@ -86,3 +86,11 @@ pip3 install --no-deps --no-index --ignore-installed --root-user-action=ignore -
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Sun Dec 13 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2026.0.6-1
+- Existing files are now allowed to be overwritten
+- Saving edits to an audiobook will now save directly to the file
+- Description has been added as a Metadata field
+- Chapterize now remembers the last used search provider
+- Bug Fixes and UI improvements
