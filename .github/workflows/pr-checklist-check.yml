@@ -43,9 +43,24 @@ jobs:
             echo "ℹ️ PR Type includes: New Library"
           fi
 
+          HAS_BUGFIX=false
+          HAS_OPTIMIZATION=false
+
+          if grep -qiE '\[[xX]\].*Bug Fix:' <<< "$TYPE_SECTION"; then
+            HAS_BUGFIX=true
+            echo "ℹ️ PR Type includes: Bug Fix"
+          fi
+
+          if grep -qiE '\[[xX]\].*Optimization:' <<< "$TYPE_SECTION"; then
+            HAS_OPTIMIZATION=true
+            echo "ℹ️ PR Type includes: Optimization"
+          fi
+
           {
             echo "has_new_app=$HAS_NEW_APP"
             echo "has_new_lib=$HAS_NEW_LIB"
+            echo "has_bugfix=$HAS_BUGFIX"
+            echo "has_optimization=$HAS_OPTIMIZATION"
           } >> "$GITHUB_OUTPUT"
 
           QUALITY_SECTION=$(sed -n '/## 🧪 Quality Checklist/,/## 🔗 Related Issue/p' <<< "$PR_BODY")
@@ -62,6 +77,8 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           HAS_NEW_APP: ${{ steps.checklist.outputs.has_new_app }}
           HAS_NEW_LIB: ${{ steps.checklist.outputs.has_new_lib }}
+          HAS_BUGFIX: ${{ steps.checklist.outputs.has_bugfix }}
+          HAS_OPTIMIZATION: ${{ steps.checklist.outputs.has_optimization }}
         run: |
           # Added/modified (not deleted) .spec files in apps/ and libs/ in this PR
           mapfile -t SPEC_FILES < <(
@@ -157,13 +174,26 @@ jobs:
               HAS_CHANGELOG=false
             fi
 
+            # Bug Fix / Optimization PRs must be built in CI (test.yml skips Version 0),
+            # so an existing auto-update spec is held to the manual rules in those PRs.
+            RULES="$AUTO_UPDATE"
+            RULE_NOTE=""
+            TYPE_OVERRIDE=false
+            if [[ "$HAS_BUGFIX" == "true" || "$HAS_OPTIMIZATION" == "true" ]]; then
+              TYPE_OVERRIDE=true
+            fi
+            if [[ "$IS_LIB" == false && "$IS_NEW" == "false" && "$AUTO_UPDATE" == "true" && "$TYPE_OVERRIDE" == "true" ]]; then
+              RULES="false"
+              RULE_NOTE=" [Bug Fix/Optimization PR: manual rules apply]"
+            fi
+
             if [[ "$IS_LIB" == true ]]; then
               echo "==> $SPEC: library spec (manual rules), checking spec standards..."
             else
-              echo "==> $SPEC: auto-update=$AUTO_UPDATE, checking spec standards..."
+              echo "==> $SPEC: auto-update=$AUTO_UPDATE${RULE_NOTE}, checking spec standards..."
             fi
 
-            case "$AUTO_UPDATE" in
+            case "$RULES" in
               true)
                 if [[ "$VERSION_VAL" != "0" ]]; then
                   echo "❌ ERROR in $SPEC: auto-update is true, so Version must be 0 (found: ${VERSION_VAL:-<none>})."
@@ -181,14 +211,14 @@ jobs:
                 ;;
               false)
                 if [[ -z "$VERSION_VAL" || "$VERSION_VAL" == "0" ]]; then
-                  echo "❌ ERROR in $SPEC: manual spec Version must not be 0 (found: ${VERSION_VAL:-<none>})."
+                  echo "❌ ERROR in $SPEC: manual spec Version must not be 0 (found: ${VERSION_VAL:-<none>}).${RULE_NOTE}"
                   FAILED=1
                 else
                   echo "✅ Version validation passed ($VERSION_VAL)."
                 fi
 
                 if [[ "$HAS_CHANGELOG" == false ]]; then
-                  echo "❌ ERROR in $SPEC: manual spec must include a %changelog section."
+                  echo "❌ ERROR in $SPEC: manual spec must include a %changelog section.${RULE_NOTE}"
                   FAILED=1
                 else
                   echo "✅ %changelog section found."
