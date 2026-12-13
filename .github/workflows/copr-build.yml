@@ -55,7 +55,11 @@ jobs:
         with:
           sparse-checkout: |
             apps/${{ matrix.app_name }}
+            scripts/source_scraper.py
             scripts/changelog_scraper.py
+
+      - name: Install dependencies
+        run: python3 -m pip install PyYAML
 
       - name: Bump Version in Spec File
         id: update
@@ -89,6 +93,10 @@ jobs:
             calligraphy)
               FILE_PATH="build-aux/dev.geopjr.Calligraphy.Devel.json"
               KEYWORDS="pyfiglet"
+              ;;
+            chapterize)
+              FILE_PATH="modules/python-ffmpeg.yml"
+              KEYWORDS="python_ffmpeg"
               ;;
             *)
               FILE_PATH=""

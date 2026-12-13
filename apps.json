@@ -70,6 +70,13 @@
         "auto-update": true
     },
     {
+        "app_name": "chapterize",
+        "upstream_repo": "snensmens/chapterize",
+        "provider": "codeberg",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "chess-clock",
         "upstream_repo": "World/chess-clock",
         "provider": "gitlab",
