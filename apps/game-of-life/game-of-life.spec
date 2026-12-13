@@ -6,7 +6,7 @@
 %global         tag            v%{version}
 
 Name:           game-of-life
-Version:        0
+Version:        0.6.1
 Release:        1%{?dist}
 Summary:        Play Conway's Game of Life
 License:        GPL-3.0-or-later AND MIT AND Unicode-DFS-2016
@@ -68,3 +68,6 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_datadir}/appdata/%{app_id}.appdata.xml
 
+%changelog
+* Sun Dec 13 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.6.1-1
+- This release updates Gnome runtime to version 49
