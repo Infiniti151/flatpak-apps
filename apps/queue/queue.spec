@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           queue
-Version:        1.1.0
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Manage and organize tasks
 License:        GPL-3.0-or-later
@@ -72,6 +72,19 @@ Features:
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Mon Dec 14 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
+- This release brings several improvements and some bug fixes:
+- Give tasks an optional color, shown as a left border.
+- Set five priority levels with icons and tooltips.
+- Sort tasks by priority, creation date or manual order.
+- Move completed tasks to the end of each subgroup.
+- Organize tasks into unlimited subgroups shown as sections.
+- Drag to reorder subgroups and move tasks between them.
+- Choose where tasks go when deleting a subgroup.
+- Search and status filters now work inside every section.
+- Keyboard shortcuts have been added.
+- ... (see upstream for full release notes)
+
 * Wed Nov 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
 - This release brings rich text descriptions and several refinements:
 - Format task descriptions with headings, bold, italic, underline, strikethrough, text color and lists.
