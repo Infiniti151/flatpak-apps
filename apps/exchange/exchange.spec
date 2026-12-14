@@ -17,18 +17,17 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  python3-devel
 BuildRequires:  python3-gobject
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(gtksourceview-5)
@@ -38,7 +37,6 @@ Requires:       hicolor-icon-theme
 Requires:       libadwaita
 Requires:       gtksourceview5
 Requires:       blueprint-compiler
-Requires:       python3
 Requires:       python3-gobject
 
 %description

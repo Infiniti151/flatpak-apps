@@ -32,7 +32,6 @@ BuildRequires:  pkgconfig(libadwaita-1)
 
 # Validation and Integration Tools
 BuildRequires:  desktop-file-utils
-BuildRequires:  libappstream-glib
 BuildRequires:  appstream
 BuildRequires:  gtk-update-icon-cache
 
@@ -40,7 +39,6 @@ BuildRequires:  gtk-update-icon-cache
 Requires:       gtk4
 Requires:       libadwaita
 Requires:       hicolor-icon-theme
-Requires:       python3
 Requires:       python3-gobject
 
 %description

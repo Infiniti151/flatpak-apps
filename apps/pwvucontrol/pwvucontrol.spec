@@ -15,7 +15,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  blueprint-compiler
 BuildRequires:  cargo
 BuildRequires:  desktop-file-utils

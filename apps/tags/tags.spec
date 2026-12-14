@@ -15,15 +15,14 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 0.58.0
-BuildRequires:  ninja-build
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gcc
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  libappstream-glib
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gtk4) >= 4.9
 BuildRequires:  pkgconfig(json-glib-1.0) >= 1.6

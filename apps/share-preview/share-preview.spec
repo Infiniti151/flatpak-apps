@@ -18,7 +18,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 0.63.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  cargo
 BuildRequires:  blueprint-compiler

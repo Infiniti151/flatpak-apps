@@ -1,8 +1,9 @@
-%global         debug_package %{nil}
-%global         app_id          io.github.sepehr_rs.Sudoku
-%global         upstream_name   sudokugame
-%global         forgeurl        https://github.com/sepehr-rs/Sudoku
-%global         tag             v%{version}
+%global         debug_package     %{nil}
+%global         app_id            io.github.sepehr_rs.Sudoku
+%global         upstream_name     sudokugame
+%global         forgeurl          https://github.com/sepehr-rs/Sudoku
+%global         tag               v%{version}
+%global         sudoku_engine_ver 2.0.0
 
 Name:           sudoku
 Version:        1.8.0
@@ -15,7 +16,7 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps/issues
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
-Source1:        https://files.pythonhosted.org/packages/0c/4f/e5de816646174cdd8c5db5e2422d4b3eb7cd38bcc398aa0e57047ece6db8/sudoku_engine-2.0.0-py3-none-any.whl
+Source1:        https://files.pythonhosted.org/packages/0c/4f/e5de816646174cdd8c5db5e2422d4b3eb7cd38bcc398aa0e57047ece6db8/sudoku_engine-%{sudoku_engine_ver}-py3-none-any.whl
 
 BuildRequires:  meson >= 1.4.0
 BuildRequires:  gcc
@@ -36,12 +37,12 @@ BuildRequires:  python3-iniconfig
 BuildRequires:  python3-packaging
 BuildRequires:  python3-pluggy
 
-Provides:       python3-sudoku-engine = %{version}-%{release}
-
 Requires:       gtk4
 Requires:       libadwaita
 Requires:       hicolor-icon-theme
-Requires:       python3
+Requires:       python3-gobject
+
+Provides:       bundled(python3dist(sudoku-engine)) = %{sudoku_engine_ver}
 
 %description
 Sudoku is a puzzle app that lets you solve classic number-placement challenges. It features a clean, distraction-freedesign with a simple interface to keep you focused and engaged.

@@ -15,7 +15,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 1.1
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
@@ -23,9 +22,9 @@ BuildRequires:  forge-srpm-macros
 BuildRequires:  gcc
 BuildRequires:  valac
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(granite-7) >= 7.7.0
 BuildRequires:  pkgconfig(gtk4) >= 4.14

@@ -13,7 +13,6 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/YaLTeR/video-trimmer
 
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  cargo
@@ -21,9 +20,9 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  gettext
 BuildRequires:  git-core
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gio-2.0) >= 2.80.0
 BuildRequires:  pkgconfig(gtk4) >= 4.16.0
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.8.0

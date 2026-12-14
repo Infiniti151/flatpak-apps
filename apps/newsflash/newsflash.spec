@@ -27,7 +27,6 @@ BuildRequires:  upx
 
 # Build tools & utilities
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  gcc
 BuildRequires:  cargo
 BuildRequires:  clang-devel

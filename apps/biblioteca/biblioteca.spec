@@ -19,7 +19,6 @@ Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/
 Patch1:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/biblioteca/rpm-runtime-compatibility.patch
 
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  flatpak
 BuildRequires:  blueprint-compiler
@@ -28,8 +27,8 @@ BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  git-core
 BuildRequires:  gjs
-BuildRequires:  glib2-devel
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(webkitgtk-6.0)

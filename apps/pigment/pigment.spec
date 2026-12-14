@@ -20,14 +20,13 @@ Source0:        %{forgesource}
 Source1:        https://files.pythonhosted.org/packages/56/18/be03b7058e65f9df479b14e7af4e73945ce311e07aaad45cf2536e14791a/colorthief-%{colorthief_ver}-py2.py3-none-any.whl
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  glibc-langpack-en
@@ -38,7 +37,6 @@ BuildRequires:  python3-pip
 Requires:       gtk4
 Requires:       hicolor-icon-theme
 Requires:       libadwaita
-Requires:       python3
 Requires:       python3-gobject
 Requires:       python3-pillow
 Requires:       python3-pydbus

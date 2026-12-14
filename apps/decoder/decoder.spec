@@ -11,7 +11,6 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/decoder
 
 BuildRequires:  meson >= 1.7
-BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  appstream
 BuildRequires:  cargo

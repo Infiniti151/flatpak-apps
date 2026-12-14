@@ -15,14 +15,12 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson
-BuildRequires:  ninja-build
 BuildRequires:  vala
 BuildRequires:  valadoc
 BuildRequires:  gcc
 BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  python3
 BuildRequires:  desktop-rpm-macros

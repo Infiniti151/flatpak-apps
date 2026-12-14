@@ -10,9 +10,7 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/design/lorem
 
 BuildRequires:  meson >= 1.7
-BuildRequires:  ninja-build
 BuildRequires:  appstream
-BuildRequires:  cargo
 BuildRequires:  clippy
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros

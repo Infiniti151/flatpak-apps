@@ -18,18 +18,17 @@ Source0:        %{forgesource}
 Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/recent-filter/rpm-unsandboxed-portal.patch
 
 BuildRequires:  meson >= 0.62.0
-BuildRequires:  ninja-build
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  libappstream-glib
 BuildRequires:  librsvg2-tools
 BuildRequires:  python3-devel
 BuildRequires:  python3-gobject
+BuildRequires:  pkgconfig(glib-2.0)
 
 Requires:       gtk4
 Requires:       libadwaita

@@ -20,25 +20,23 @@ Source0:        %{forgesource}
 Source1:        https://files.pythonhosted.org/packages/py3/m/mido/mido-%{mido_ver}-py3-none-any.whl
 
 BuildRequires:  meson >= 0.62.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  python3-devel
 BuildRequires:  python3-pip
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 
 Requires:       gtk4
 Requires:       hicolor-icon-theme
 Requires:       libadwaita
-Requires:       python3
 Requires:       python3-pygame
 Requires:       python3-numpy
 Requires:       python3-packaging

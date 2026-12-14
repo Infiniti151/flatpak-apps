@@ -14,17 +14,15 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gcc
-BuildRequires:  glib2-devel
+BuildRequires:  valac
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
-BuildRequires:  valac
 
 %description
 A library to list and manage online fonts on your system.

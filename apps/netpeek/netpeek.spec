@@ -18,8 +18,6 @@ Source0:        %{forgesource}
 BuildArch:      noarch
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
-BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  python3-devel
 BuildRequires:  gettext
 BuildRequires:  desktop-file-utils
@@ -28,8 +26,8 @@ BuildRequires:  gtk-update-icon-cache
 BuildRequires:  glibc-langpack-en
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
+BuildRequires:  pkgconfig(glib-2.0)
 
-Requires:       python3
 Requires:       python3-gobject
 Requires:       python3-nmap
 Requires:       nmap

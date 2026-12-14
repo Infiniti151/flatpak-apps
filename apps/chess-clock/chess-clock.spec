@@ -12,15 +12,14 @@ URL:            https://gitlab.gnome.org/World/chess-clock
 BuildArch:      noarch
 
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  git-core
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gsound) >= 1.0
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.4
 BuildRequires:  python3-devel
@@ -28,7 +27,6 @@ BuildRequires:  python3-devel
 Requires:       gtk4
 Requires:       hicolor-icon-theme
 Requires:       libadwaita
-Requires:       python3
 Requires:       python3-gobject
 Requires:       gsound
 Requires:       libcanberra-backend-pulse

@@ -17,14 +17,12 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  libappstream-glib
@@ -34,6 +32,7 @@ BuildRequires:  cdparanoia-devel
 BuildRequires:  gstreamer1-plugins-base-devel
 BuildRequires:  libdiscid-devel
 BuildRequires:  swig
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 
@@ -43,7 +42,6 @@ Requires:       libadwaita
 Requires:       cdrdao
 Requires:       cd-discid
 Requires:       gstreamer1-plugins-ugly
-Requires:       python3
 Requires:       python3-gobject
 Requires:       python3-pycdio
 Requires:       python3-discid

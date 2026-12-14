@@ -23,10 +23,10 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  python3-devel
+BuildRequires:  pkgconfig(glib-2.0)
 
 Requires:       gtk4
 Requires:       hicolor-icon-theme

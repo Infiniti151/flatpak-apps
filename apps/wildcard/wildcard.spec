@@ -10,7 +10,6 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/Wildcard
 
 BuildRequires:  meson >= 0.62.0
-BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
