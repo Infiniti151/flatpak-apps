@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           teclas
-Version:        3.1.1
+Version:        0
 Release:        1%{?dist}
 Summary:        Learn touch typing
 License:        GPL-3.0-or-later AND MIT AND Unicode-3.0
@@ -92,7 +92,3 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
-
-%changelog
-* Mon Dec 14 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 3.1.1-1
-- Test
