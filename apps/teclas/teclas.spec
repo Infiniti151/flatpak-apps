@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           teclas
-Version:        0
+Version:        3.1.1
 Release:        1%{?dist}
 Summary:        Learn touch typing
 License:        GPL-3.0-or-later AND MIT AND Unicode-3.0
@@ -92,3 +92,11 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Mon Dec 14 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 3.1.1-1
+- Keyboard layouts that keep the US key positions, such as Italian (US) or German (US), now use the US keyboard and lessons
+- Unsupported US-based layouts, such as Russian (US, phonetic), now show the unsupported layout banner
+- Fixed the hand guide drawing outside its area
+- Updated Italian translations
+- Updated dependencies
