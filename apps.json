@@ -693,6 +693,13 @@
         "auto-update": true
     },
     {
+        "app_name": "teclas",
+        "upstream_repo": "nacho/teclas",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "text-compare",
         "upstream_repo": "josephmawa/TextCompare",
         "provider": "github",
