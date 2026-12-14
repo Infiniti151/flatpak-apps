@@ -11,17 +11,16 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/exercise-timer
 
 BuildRequires:  meson >= 0.59
-BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  gcc
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  libappstream-glib
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4) >= 4.0.0
 BuildRequires:  pkgconfig(json-glib-1.0) >= 1.0.0
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.0.0

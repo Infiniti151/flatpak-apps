@@ -98,6 +98,22 @@ jobs:
               FILE_PATH="modules/python-ffmpeg.yml"
               KEYWORDS="python_ffmpeg"
               ;;
+            drum-machine)
+              FILE_PATH="python-dependencies.json"
+              KEYWORDS="mido"
+              ;;
+            graphs)
+              FILE_PATH="build-aux/flatpak/python-dependencies.json"
+              KEYWORDS="gio_pyio"
+              ;;
+            pigment)
+              FILE_PATH="com.jeffser.Pigment.json"
+              KEYWORDS="colorthief"
+              ;;
+            panapidas)
+              FILE_PATH="build-aux/dukpy.json"
+              KEYWORDS="dukpy"
+              ;;
             *)
               FILE_PATH=""
               KEYWORDS=""

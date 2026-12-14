@@ -13,7 +13,6 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/Shortwave
 
 BuildRequires:  meson >= 0.59.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  cargo
 BuildRequires:  desktop-file-utils

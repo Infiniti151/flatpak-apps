@@ -15,7 +15,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 0.62.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
@@ -23,8 +22,8 @@ BuildRequires:  forge-srpm-macros
 BuildRequires:  gcc
 BuildRequires:  valac
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4) >= 4.12
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.5

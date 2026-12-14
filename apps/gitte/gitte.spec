@@ -15,7 +15,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson
-BuildRequires:  ninja-build
 BuildRequires:  cargo
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros

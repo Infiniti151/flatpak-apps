@@ -10,16 +10,15 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/World/boatswain
 
 BuildRequires:  meson >= 0.59
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  gcc
 BuildRequires:  gettext
 BuildRequires:  git-core
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-introspection-1.0)
 BuildRequires:  pkgconfig(glycin-2) >= 2.0.alpha.4
 BuildRequires:  pkgconfig(graphene-gobject-1.0)

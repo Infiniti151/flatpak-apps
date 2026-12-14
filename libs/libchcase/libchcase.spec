@@ -14,7 +14,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 0.56.0
-BuildRequires:  ninja-build
 BuildRequires:  gcc
 BuildRequires:  vala
 BuildRequires:  forge-srpm-macros

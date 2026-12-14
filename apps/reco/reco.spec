@@ -16,7 +16,6 @@ Source0:        %{forgesource}
 
 BuildRequires:  git-core
 BuildRequires:  meson >= 0.58.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils

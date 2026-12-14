@@ -18,7 +18,6 @@ URL:            %{forgeurl}
 Source0:        %{forgesource}
 
 BuildRequires:  meson >= 1.0.0
-BuildRequires:  ninja-build
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
@@ -27,11 +26,11 @@ BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
 BuildRequires:  gjs
 BuildRequires:  git-core
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  python3-devel
 BuildRequires:  typescript
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 

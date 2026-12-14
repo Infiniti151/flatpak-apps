@@ -10,7 +10,6 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 URL:            https://gitlab.gnome.org/YaLTeR/identity
 
 BuildRequires:  meson >= 0.59
-BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  gcc-c++
 BuildRequires:  gcc

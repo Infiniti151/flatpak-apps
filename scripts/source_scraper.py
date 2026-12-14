@@ -5,10 +5,13 @@
     ---
     External Source Scraper & Spec Updater Utility
 
-    Fetches external dependency source URLs from JSON or YAML configuration files
-    and updates spec files automatically based on how each SourceX line is written:
-      - Short /packages/... URLs with a %{macro}: updates the matching %global <macro>
-      - Full hash URLs (or non-macro URLs): updates the SourceX URL directly
+    Fetches external dependency source URLs from JSON or YAML manifests and
+    updates RPM spec SourceX lines and backing %global version macros:
+      - Short /packages/... URLs with a %{macro}: updates %global <macro> only
+      - Hash-sharded /packages/... URLs: replaces SourceX and syncs embedded %global macros
+      - Binary-to-source cases (.whl manifest with .tar.gz spec): resolves sdist via PyPI JSON
+        while preserving %{macro} placeholders when present
+      - Multi-arch manifests: prefers x86_64 entries
 
     Usage:
         source_scraper.py <provider> <instance> <repo> <version> <spec_path> <file_path> <keyword1> [keyword2 ...]
@@ -28,6 +31,7 @@ RESET = "\033[0m"
 
 USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
+TARBALL_EXT = ".tar.gz"
 
 def fetch_url(url):
     try:
@@ -38,22 +42,39 @@ def fetch_url(url):
         return None
 
 
-def search_data_for_url(data, keyword):
-    """Recursively search parsed dicts or lists for a source URL containing the keyword."""
+def _is_x86_64_entry(entry, url):
+    if isinstance(entry, dict):
+        arches = entry.get("only-arches")
+        if isinstance(arches, list) and "x86_64" in arches:
+            return True
+    return "x86_64" in url
+
+
+def _collect_matching_urls(data, keyword, matches):
     if isinstance(data, dict):
         url = data.get("url")
         if isinstance(url, str) and keyword in url:
-            return url
+            matches.append((data, url))
         for value in data.values():
-            found = search_data_for_url(value, keyword)
-            if found:
-                return found
+            _collect_matching_urls(value, keyword, matches)
     elif isinstance(data, list):
         for item in data:
-            found = search_data_for_url(item, keyword)
-            if found:
-                return found
-    return None
+            _collect_matching_urls(item, keyword, matches)
+
+
+def search_data_for_url(data, keyword):
+    """Return the x86_64 source URL matching keyword when multiple arches are present."""
+    matches = []
+    _collect_matching_urls(data, keyword, matches)
+    if not matches:
+        return None
+
+    if len(matches) > 1:
+        for entry, url in matches:
+            if _is_x86_64_entry(entry, url):
+                return url
+
+    return matches[0][1]
 
 
 def parse_manifest_data(raw_data, file_path):
@@ -124,9 +145,12 @@ def extract_version_from_url(url):
     return None
 
 
+def is_hash_packages_url(url):
+    return bool(re.search(r"/packages/[0-9a-fA-F]{2}/[0-9a-fA-F]{2}/[0-9a-fA-F]{64}/", url))
+
+
 def detect_short_url_macro(spec_content, current_url):
-    """Return the %global macro name if current_url is a short /packages/ URL using % {macro}."""
-    if "/packages/" not in current_url:
+    if "/packages/" not in current_url or is_hash_packages_url(current_url):
         return None
 
     macro_match = re.search(r"%\{(\w+)\}", current_url)
@@ -139,9 +163,51 @@ def detect_short_url_macro(spec_content, current_url):
 
     return None
 
+def extract_package_version_from_manifest(data, keyword):
+    """Find the first matching entry's version for keyword (wheel, archive, or explicit field)."""
+    url = search_data_for_url(data, keyword)
+    if not url:
+        return None
+    return extract_version_from_url(url)
+
+
+def fetch_pypi_sdist_url(package_name, version):
+    """Query PyPI's JSON metadata for the exact sdist (.tar.gz) URL and sha256."""
+    api_url = f"https://pypi.org/pypi/{package_name}/{version}/json"
+    raw = fetch_url(api_url)
+    if not raw:
+        return None
+
+    payload = json.loads(raw)
+    for item in payload.get("urls", []):
+        if item.get("packagetype") == "sdist" and item.get("filename", "").endswith("TARBALL_EXT"):
+            return item.get("url")
+    return None
+
+def _extract_embedded_macro(url):
+    match = re.search(r"%\{(\w+)\}", url)
+    return match.group(1) if match else None
+
+
+def _update_global_macro(spec_content, macro_name, new_ver):
+    macro_pattern = re.compile(
+        rf"^(%global\s+{re.escape(macro_name)}\s+)(\S+)(.*)$",
+        re.MULTILINE,
+    )
+    macro_match = macro_pattern.search(spec_content)
+    if not macro_match:
+        return spec_content, False, None
+
+    current_ver = macro_match.group(2)
+    if current_ver == new_ver:
+        return spec_content, False, current_ver
+
+    updated = macro_pattern.sub(rf"\g<1>{new_ver}\g<3>", spec_content, count=1)
+    return updated, True, current_ver
+
 
 def process_spec_sources(spec_path, manifest_data, file_path, keywords):
-    """Update spec SourceX lines or their backing %global version macro when needed."""
+    """Update spec SourceX lines and/or backing %global version macros."""
     try:
         with open(spec_path, "r", encoding="utf-8") as f:
             spec_content = f.read()
@@ -153,15 +219,15 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
     changes_made = False
 
     for idx, keyword in enumerate(keywords, start=1):
-        source_url = search_data_for_url(manifest_data, keyword)
-        if not source_url:
+        manifest_url = search_data_for_url(manifest_data, keyword)
+        if not manifest_url:
             print(
                 f"::error::==> [ERROR] Could not find source URL for keyword "
                 f"'{keyword}' in {file_path}"
             )
             sys.exit(1)
 
-        print(f"{CYAN}==> [INFO] Found source URL for '{keyword}': {source_url}{RESET}")
+        print(f"{CYAN}==> [INFO] Found source URL for '{keyword}': {manifest_url}{RESET}")
 
         source_pattern = re.compile(rf"^(Source{idx}:\s+)(.*)$", re.MULTILINE)
         match = source_pattern.search(updated_spec)
@@ -171,53 +237,89 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
 
         current_url = match.group(2).strip()
         macro_name = detect_short_url_macro(updated_spec, current_url)
+        is_hash_url = is_hash_packages_url(current_url) or is_hash_packages_url(manifest_url)
 
-        if macro_name:
-            new_ver = extract_version_from_url(source_url)
-            if not new_ver:
+        manifest_ver = extract_version_from_url(manifest_url)
+        wants_tarball = current_url.endswith("TARBALL_EXT") and manifest_url.endswith(".whl")
+        resolved_sdist = (
+            fetch_pypi_sdist_url(keyword, manifest_ver)
+            if wants_tarball and manifest_ver
+            else None
+        )
+
+        if wants_tarball and not resolved_sdist:
+            # Keep the existing .tar.gz template URL (with %{macro}) instead of
+            # clobbering SourceX with a binary wheel; still sync %global below.
+            target_url = current_url
+        else:
+            target_url = resolved_sdist or manifest_url
+
+        embedded_macro = _extract_embedded_macro(current_url)
+        if embedded_macro and manifest_ver and target_url.endswith("TARBALL_EXT"):
+            # Preserve %{macro_name} in SourceX so the URL stays macro-driven.
+            target_url = re.sub(
+                rf"-{re.escape(manifest_ver)}(?=\.tar\.gz(?:[?#].*)?$)",
+                f"-%{{{embedded_macro}}}",
+                target_url,
+            )
+
+        if macro_name and not is_hash_url and not wants_tarball:
+            if not manifest_ver:
                 print(
-                    f"::error::==> [ERROR] Could not extract version from '{source_url}' "
+                    f"::error::==> [ERROR] Could not extract version from '{manifest_url}' "
                     f"to update %global {macro_name}"
                 )
                 sys.exit(1)
 
-            macro_pattern = re.compile(
-                rf"^(%global\s+{re.escape(macro_name)}\s+)(\S+)(.*)$",
-                re.MULTILINE,
+            updated_spec, macro_changed, old_ver = _update_global_macro(
+                updated_spec, macro_name, manifest_ver
             )
-            macro_match = macro_pattern.search(updated_spec)
-            current_ver = macro_match.group(2)
-
-            if current_ver == new_ver:
+            if macro_changed:
                 print(
-                    f"{CYAN}==> [INFO] %global {macro_name} is already {new_ver} "
+                    f"{CYAN}==> [INFO] Detected short URL on Source{idx}; updating "
+                    f"%global {macro_name}: {old_ver} -> {manifest_ver}{RESET}"
+                )
+                changes_made = True
+            else:
+                print(
+                    f"{CYAN}==> [INFO] %global {macro_name} is already {manifest_ver} "
                     f"(short URL on Source{idx}).{RESET}"
                 )
-                continue
+            continue
 
-            updated_spec = macro_pattern.sub(
-                rf"\g<1>{new_ver}\g<3>", updated_spec, count=1
-            )
+        slot_changed = False
+        if not (wants_tarball and not resolved_sdist) and current_url != target_url:
+            updated_spec = source_pattern.sub(rf"\g<1>{target_url}", updated_spec, count=1)
             print(
-                f"{CYAN}==> [INFO] Detected short URL on Source{idx}; updating "
-                f"%global {macro_name}: {current_ver} -> {new_ver}{RESET}"
+                f"{CYAN}==> [INFO] Updating Source{idx} for '{keyword}': "
+                f"{current_url} -> {target_url}{RESET}"
             )
             changes_made = True
-        else:
-            if current_url == source_url:
-                print(f"{CYAN}==> [INFO] Source{idx} for '{keyword}' is already up to date.{RESET}")
-                continue
+            slot_changed = True
 
-            updated_spec = source_pattern.sub(rf"\g<1>{source_url}", updated_spec, count=1)
-            changes_made = True
+        embedded_macro = _extract_embedded_macro(current_url)
+        if embedded_macro and manifest_ver:
+            updated_spec, macro_changed, old_ver = _update_global_macro(
+                updated_spec, embedded_macro, manifest_ver
+            )
+            if macro_changed:
+                print(
+                    f"{CYAN}==> [INFO] Syncing %global {embedded_macro}: "
+                    f"{old_ver} -> {manifest_ver}{RESET}"
+                )
+                changes_made = True
+                slot_changed = True
+
+        if not slot_changed:
+            print(f"{CYAN}==> [INFO] Source{idx} for '{keyword}' is already up to date.{RESET}")
 
     if changes_made:
         try:
             with open(spec_path, "w", encoding="utf-8") as f:
                 f.write(updated_spec)
-            print(f"{GREEN}==> [SUCCESS] Successfully updated external sources in {spec_path}{RESET}")
+            print(f"{GREEN}==> [SUCCESS] Updated external sources in {spec_path}{RESET}")
         except Exception as e:
-            print(f"::error::==> [ERROR] Failed to write updated spec file {spec_path}: {e}")
+            print(f"::error::==> [ERROR] Failed to write {spec_path}: {e}")
             sys.exit(1)
     else:
         print(

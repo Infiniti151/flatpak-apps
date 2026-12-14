@@ -29,7 +29,6 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  gettext
 BuildRequires:  git-core
 
-Requires:       python3
 Requires:       python3-gobject
 Requires:       gtk4
 Requires:       libadwaita

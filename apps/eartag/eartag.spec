@@ -12,14 +12,12 @@ URL:            https://gitlab.gnome.org/World/eartag
 BuildArch:      noarch
 
 BuildRequires:  meson >= 0.58.0
-BuildRequires:  ninja-build
 BuildRequires:  git-core
 BuildRequires:  appstream
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  python3-devel
 BuildRequires:  python3-pytest
@@ -34,6 +32,7 @@ BuildRequires:  python3-acoustid
 BuildRequires:  python3-audioread
 BuildRequires:  python3-xxhash
 BuildRequires:  python3-gobject
+BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4) >= 4.16.0
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.8.0
 

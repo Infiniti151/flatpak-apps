@@ -15,12 +15,12 @@ Source0:        %{forgesource}
 
 BuildRequires:  gcc
 BuildRequires:  make
-BuildRequires:  lua-devel
-BuildRequires:  glib2-devel
 BuildRequires:  gettext
 BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
+BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(lua)
 
 Requires:       lua-gobject
 Requires:       gtk4

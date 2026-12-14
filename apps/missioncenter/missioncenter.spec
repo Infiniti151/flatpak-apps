@@ -40,9 +40,9 @@ BuildRequires:  blueprint-compiler
 # 2. GNOME / Desktop Integration Tools
 BuildRequires:  desktop-file-utils
 BuildRequires:  gettext
-BuildRequires:  glib2-devel
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  libappstream-glib
+BuildRequires:  pkgconfig(glib-2.0)
 
 # 3. System Libraries (for Magpie & Mission Center)
 BuildRequires:  systemd-devel

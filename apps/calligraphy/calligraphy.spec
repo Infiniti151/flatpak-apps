@@ -6,7 +6,7 @@ Name:           calligraphy
 Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Turn text into ASCII banners
-License:        GPL-3.0-or-later
+License:        GPL-3.0-or-later AND MIT
 BugURL:         https://github.com/Infiniti151/flatpak-apps
 
 BuildArch:      noarch
@@ -18,23 +18,21 @@ Source0:        %{forgesource}
 Source1:        https://files.pythonhosted.org/packages/a0/f2/2649b2acace54f861eccd4ab163bfd914236fc93ddb1df02dad2a2552b14/pyfiglet-1.0.2.tar.gz
 
 BuildRequires:  meson >= 0.62.0
-BuildRequires:  ninja-build
 BuildRequires:  desktop-file-utils
 BuildRequires:  desktop-rpm-macros
 BuildRequires:  forge-srpm-macros
 BuildRequires:  gettext
 BuildRequires:  git-core
-BuildRequires:  glib2-devel
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
 BuildRequires:  appstream
 BuildRequires:  python3-devel
 BuildRequires:  python3-pip
+BuildRequires:  pkgconfig(glib-2.0)
 
 Requires:       gtk4
 Requires:       libadwaita
 Requires:       hicolor-icon-theme
-Requires:       python3
 Requires:       python3-gobject
 
 %description
