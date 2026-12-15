@@ -15,6 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/aurea/rpm-aurea-appstream-mime-and-icons.patch
 
 BuildRequires:  meson >= 0.62.0
 BuildRequires:  appstream
@@ -41,7 +42,7 @@ Requires:       python3-pybind11
 Aurea is a simple preview banner made to read metainfo files from Flatpak apps and represent them as they would on Flathub.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson
@@ -51,6 +52,8 @@ Aurea is a simple preview banner made to read metainfo files from Flatpak apps a
 
 %install
 %meson_install
+chmod 0755 %{buildroot}%{_bindir}/%{name}
+
 %find_lang %{name}
 %py3_shebang_fix %{buildroot}%{_bindir}/%{name} %{buildroot}%{_datadir}/%{name}/
 
