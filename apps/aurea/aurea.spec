@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           aurea
-Version:        1.7.0
+Version:        0
 Release:        1%{?dist}
 Summary:        Flatpak metainfo banner previewer
 License:        GPL-3.0-or-later
@@ -15,7 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
-Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/aurea/rpm-aurea-appstream-mime-and-icons.patch
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/aurea/rpm-aurea-appstream-mime-and-icons.patch
 
 BuildRequires:  meson >= 0.62.0
 BuildRequires:  appstream
@@ -70,7 +70,3 @@ chmod 0755 %{buildroot}%{_bindir}/%{name}
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
-
-%changelog
-* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.7.0-1
-- Test

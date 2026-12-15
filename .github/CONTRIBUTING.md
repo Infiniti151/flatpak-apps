@@ -26,12 +26,13 @@ First off, thank you for helping maintain and expand this repository! Your contr
 
 ## 📝 Packaging Guidelines
 - **Clean Specs:** Focus on the build logic and metadata. Follow [Fedora Packaging Guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/).
+- **Patch Descriptions:** Every patch file must include a concise summary explaining what the patch changes and why. Place the summary at the beginning of the patch file, before the `---` separator and diff. Use Markdown-style backticks for filenames, paths, commands, and other technical references where appropriate.
 - **Naming:** Name files \<app-name\>.spec.
-- **No Manual Changelogs:** **Do not edit the `%changelog` section for updates to an existing app.** We use a custom script in our GitHub Actions workflow to automatically inject changelogs from the upstream source into the spec file. Although, for a new app you'll need to add a test changelog for your local build to succeed.
+- **No Manual Changelogs:** **Do not edit the `%changelog` section for updates to an existing app.** We use a custom script in our GitHub Actions workflow to automatically inject changelogs from the upstream source into the spec file. Although, for a new app you'll need to add a test changelog for your local build to succeed. (Manual changelogs are only required for apps which have `auto-update: false` in `apps.json` and for libraries)
 - **ELN Specific Config:** If you're adding a spec file for a Rust app, you need to add this to the top of the file for the build to pass on ELN
   ```
   %if 0%{?eln}
-  %global _empty_manifest_terminate_build 0
+  %global     debug_package       %{nil}
   %endif
   ```
 
@@ -70,8 +71,8 @@ Before submitting a Pull Request, ensure your changes build correctly on a Fedor
    `rpmbuild -bs <app-name>.spec`
 
 5. **Mock Build:**
-   Verify the build in a clean environment (change 44 to your target version):
-   `mock -r fedora-44-x86_64 rebuild ~/rpmbuild/SRPMS/<app-name>-*.src.rpm`
+   Verify the build in a clean environment (change 45 to your target version):
+   `mock -r fedora-45-x86_64 rebuild ~/rpmbuild/SRPMS/<app-name>-*.src.rpm`
 
 ---
 

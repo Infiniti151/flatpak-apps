@@ -1,3 +1,10 @@
+Support RPM documentation directories and staged index generation.
+
+Update the documentation index generator to search RPM, system-wide, and Flatpak documentation directories instead of relying exclusively on `/app/share/doc`.
+
+Prioritize the RPM installation directory, use `DESTDIR` when staging documentation during package builds, and stop scanning once documentation has been found. Also make the generated index destination `DESTDIR`-aware.
+
+---
 --- a/build-aux/build-index.js
 +++ b/build-aux/build-index.js
 @@ -70,10 +70,21 @@

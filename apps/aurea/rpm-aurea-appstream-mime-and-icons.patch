@@ -1,10 +1,11 @@
 Support AppStream component MIME types and system/Flatpak icon paths.
 
-Fedora's shared-mime-info classifies .metainfo.xml files as
-application/x-freedesktop-appstream-component instead of application/xml,
-and installed app icons live in system/Flatpak hicolor directories rather
-than alongside the metainfo XML.
+Fedora's `shared-mime-info` classifies `.metainfo.xml` files as
+`application/x-freedesktop-appstream-component` instead of
+`application/xml`, and installed app icons live in system/Flatpak
+`hicolor` directories rather than alongside the metainfo XML.
 
+---
 diff --git a/src/window.py b/src/window.py
 index bdba288..6a9f22f 100644
 --- a/src/window.py

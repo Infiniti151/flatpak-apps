@@ -1,3 +1,10 @@
+Adapt application paths and runtime checks for RPM installations.
+
+Replace Flatpak-specific `/app/share/doc` references with the system documentation directory `/usr/share/app.drey.Biblioteca/doc` in keyboard shortcuts, the new-tab action, and the window template.
+
+Remove the Flatpak-only runtime check to allow Biblioteca to run outside a sandboxed environment.
+
+---
 --- a/src/Shortcuts.js
 +++ b/src/Shortcuts.js
 @@ -11,7 +11,7 @@ export default function Shortcuts(window) {

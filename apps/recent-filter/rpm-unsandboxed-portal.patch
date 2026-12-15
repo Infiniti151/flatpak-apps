@@ -1,11 +1,16 @@
+Handle unavailable background portals outside sandboxed environments.
+
+Detect unavailable portal methods and NotAllowed errors when requesting background execution or setting status messages. Gracefully handle these conditions instead of raising exceptions, allowing the application to continue running without portal-managed autostart or background execution.
+
+---
 diff --git a/src/background_portal.py b/src/background_portal.py
 index cb7ebe9..6ba4e6c 100644
 --- a/src/background_portal.py
 +++ b/src/background_portal.py
 @@ -27,6 +27,13 @@ from recent_filter.util import g_log, gobject_log
  from recent_filter.util.connection import CloseStack, SignalConnection
- 
- 
+
+
 +def _portal_unavailable(e: GLib.Error) -> bool:
 +    # UNKNOWN_METHOD: old portal; NotAllowed: caller is not sandboxed
 +    return (e.matches(Gio.DBusError.quark(), Gio.DBusError.UNKNOWN_METHOD) or
@@ -27,7 +32,7 @@ index cb7ebe9..6ba4e6c 100644
 +                      "Can't set status message: %s", e.message)
                  return
              raise
- 
+
 @@ -78,7 +85,8 @@ class BackgroundPortal:
              self, window_handle: str, reason: Optional[str],
              autostart: Optional[bool], background: Optional[bool],
@@ -40,7 +45,7 @@ index cb7ebe9..6ba4e6c 100644
          token = self._connect_response(lambda _, results: on_response(
 @@ -97,5 +105,13 @@ class BackgroundPortal:
              options['commandline'] = GLib.Variant('as', list(commandline))
- 
+
          parameters = GLib.Variant('(sa{sv})', (window_handle, options,))
 -        self._background_proxy.call_sync(
 -            'RequestBackground', parameters, Gio.DBusCallFlags.NONE, -1)
