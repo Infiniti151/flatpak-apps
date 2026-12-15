@@ -242,3 +242,63 @@ jobs:
           fi
 
           exit "$FAILED"
+
+      - name: Validate Patch File Standards
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HAS_NEW_APP: ${{ steps.checklist.outputs.has_new_app }}
+        run: |
+          if [[ "$HAS_NEW_APP" != "true" ]]; then
+            echo "ℹ️ Skipping .patch summary check (not a New App PR)."
+            exit 0
+          fi
+
+          mapfile -t PATCH_FILES < <(
+            git diff --name-only --diff-filter=d "origin/${BASE_REF}...HEAD" -- \
+              'apps/*/*.patch' || true
+          )
+
+          if (( ${#PATCH_FILES[@]} == 0 )); then
+            echo "ℹ️ No .patch files added or modified in apps/*/*.patch."
+            exit 0
+          fi
+
+          FAILED=0
+
+          for PATCH in "${PATCH_FILES[@]}"; do
+            [[ -f "$PATCH" ]] || continue
+            echo "==> Checking patch summary format in $PATCH..."
+
+            if ! awk '
+              BEGIN {
+                has_summary = 0
+                has_separator = 0
+                in_header = 1
+              }
+              in_header && /^---[[:space:]]*$/ {
+                has_separator = 1
+                in_header = 0
+                exit
+              }
+              in_header {
+                line = $0
+                gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+                if (line != "") {
+                  has_summary = 1
+                }
+              }
+              END {
+                if (has_summary && has_separator) {
+                  exit 0
+                }
+                exit 1
+              }
+            ' "$PATCH"; then
+              echo "❌ ERROR in $PATCH: Missing summary header before '---' separator."
+              FAILED=1
+            else
+              echo "✅ Patch summary header valid."
+            fi
+          done
+
+          exit "$FAILED"
