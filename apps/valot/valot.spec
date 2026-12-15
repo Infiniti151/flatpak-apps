@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           valot
-Version:        0
+Version:        0.9.4
 Release:        1%{?dist}
 Summary:        Time tracking without the hassle
 License:        MIT
@@ -135,3 +135,16 @@ Valot пропонує чистий сучасний інтерфейс, роб�
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.4-1
+- Bug Fixes
+- Plugin system update
+- Fixed translation files by Alex White
+- Created Pango Markup Utility to avoid bug with empty names in Tasks.
+- CSV Import / Export
+- New Database Schema
+- Update base for Synch Plugins
+- Base for Tag system implemented
+- Base for Theme Customisation implemented
+- Changes in basic app layout
