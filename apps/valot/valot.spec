@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           valot
-Version:        0.9.3
+Version:        0
 Release:        1%{?dist}
 Summary:        Time tracking without the hassle
 License:        MIT
@@ -15,7 +15,7 @@ BuildArch:      noarch
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
-Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/valot/rpm-private-icons.patch
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/main/apps/valot/rpm-private-icons.patch
 
 BuildRequires:  meson >= 1.0.0
 BuildRequires:  appstream
@@ -135,7 +135,3 @@ Valot пропонує чистий сучасний інтерфейс, роб�
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
-
-%changelog
-* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.4-1
-- Test

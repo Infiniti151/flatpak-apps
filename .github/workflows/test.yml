@@ -45,30 +45,43 @@ jobs:
             echo "is_sync=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Detect spec changes
+      - name: Detect spec or patch changes
         id: changes
         env:
           BEFORE: ${{ github.event.before }}
+          APP_NAME: ${{ vars.APP }}
         run: |
           if [ "${{ github.event_name }}" != "push" ]; then
-            echo "spec=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "relevant=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
 
           git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch origin "$BEFORE" 2>/dev/null || true
 
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            if git diff --quiet "$BEFORE" HEAD -- ':(glob)apps/**/*.spec'; then
-              echo "spec=false" >> "$GITHUB_OUTPUT"
+            if [ -n "$APP_NAME" ]; then
+              PATHSPECS=(
+                ":(glob)apps/${APP_NAME}/${APP_NAME}.spec"
+                ":(glob)apps/${APP_NAME}/*.patch"
+              )
             else
-              echo "spec=true" >> "$GITHUB_OUTPUT"
+              PATHSPECS=(
+                ":(glob)apps/**/*.spec"
+                ":(glob)apps/**/*.patch"
+              )
+            fi
+
+            if git diff --quiet "$BEFORE" HEAD -- "${PATHSPECS[@]}"; then
+              echo "relevant=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "relevant=true" >> "$GITHUB_OUTPUT"
             fi
           else
-            echo "spec=true" >> "$GITHUB_OUTPUT"
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Verify Spec Version
         id: check
-        if: steps.sync-check.outputs.is_sync == 'false' && steps.changes.outputs.spec == 'true'
+        if: steps.sync-check.outputs.is_sync == 'false' && steps.changes.outputs.relevant == 'true'
         run: |
           SPEC_FILE=$(find apps/${{ vars.APP }} -maxdepth 1 -name "${{ vars.APP }}.spec" | head -n 1)
 
