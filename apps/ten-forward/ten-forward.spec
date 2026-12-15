@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           ten-forward
-Version:        0
+Version:        26.12
 Release:        1%{?dist}
 Summary:        Request port forwarding from your gateway with NAT-PMP
 License:        AGPL-3.0-only AND Apache-2.0 AND MIT AND MPL-2.0 AND Unicode-3.0
@@ -69,3 +69,7 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_metainfodir}/%{app_id}.metainfo.xml
 %{_scalableiconsdir}/%{app_id}.svg
 
+%changelog
+* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 26.12-1
+- Update dependencies.
+- Translate metadata.
