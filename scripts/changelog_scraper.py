@@ -33,7 +33,7 @@ USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-
 GIT_ONLY_HOSTS = {"gitlab.gnome.org"}
 
 METAINFO_PATTERN = re.compile(
-    r"(^|/).*\.(?:metainfo|appdata)\.xml(?:\.in(?:\.in)?)?$",
+    r"(^|/).*\.(?:metainfo|appdata)(?:\.in)?\.xml(?:\.in)*$",
     re.IGNORECASE,
 )
 
@@ -41,12 +41,14 @@ METAINFO_EXTS = [
     ".metainfo.xml",
     ".metainfo.xml.in",
     ".metainfo.xml.in.in",
+    ".metainfo.in.xml",
     ".appdata.xml",
     ".appdata.xml.in",
     ".appdata.xml.in.in",
+    ".appdata.in.xml",
 ]
 
-METAINFO_DIRS = ["", "data/", "data/metainfo/", "data/appdata/"]
+METAINFO_DIRS = ["", "assets/", "data/", "data/metainfo/", "data/appdata/"]
 
 def fetch_url(url, timeout=1.5):
     headers = {"User-Agent": USER_AGENT}

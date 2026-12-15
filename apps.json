@@ -700,6 +700,13 @@
         "auto-update": true
     },
     {
+        "app_name": "ten-forward",
+        "upstream_repo": "sgued/ten-forward",
+        "provider": "codeberg",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "text-compare",
         "upstream_repo": "josephmawa/TextCompare",
         "provider": "github",
