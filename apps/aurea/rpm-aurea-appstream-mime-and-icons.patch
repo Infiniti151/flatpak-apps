@@ -1,0 +1,241 @@
+Support AppStream component MIME types and system/Flatpak icon paths.
+
+Fedora's `shared-mime-info` classifies `.metainfo.xml` files as
+`application/x-freedesktop-appstream-component` instead of
+`application/xml`, and installed app icons live in system/Flatpak
+`hicolor` directories rather than alongside the metainfo XML.
+
+---
+diff --git a/src/window.py b/src/window.py
+index bdba288..6a9f22f 100644
+--- a/src/window.py
++++ b/src/window.py
+@@ -29,6 +29,24 @@ from threading import Event, Thread
+ from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Soup
+ from PIL import Image
+
++ALLOWED_MIME_TYPES = (
++    "application/xml",
++    "text/xml",
++    "application/x-appstream+xml",
++    "application/x-freedesktop-appstream-component",
++)
++
++
++def _is_supported_content_type(content_type: str | None) -> bool:
++    if not content_type:
++        return False
++    if content_type in ALLOWED_MIME_TYPES:
++        return True
++    return any(
++        Gio.content_type_is_a(content_type, mime)
++        for mime in ("application/xml", "application/x-freedesktop-appstream-component")
++    )
++
+ logger = logging.getLogger(__name__)
+
+
+@@ -101,17 +119,22 @@ class AureaWindow(Adw.ApplicationWindow):
+                 raise TypeError("Unsupported file")
+
+             content_type: str = file.query_info(
+-                "standard::content-type", 0, None
++                "standard::content-type", Gio.FileQueryInfoFlags.NONE, None
+             ).get_content_type()
+
+-            if content_type != "application/xml":
++            if not _is_supported_content_type(content_type):
+                 raise UnsupportedFileError(
+-                    "Unsupported file type. Must be application/xml"
++                    f"Unsupported file type: {content_type}"
+                 )
+
+-            info = file.query_info("standard::name", 0, None)
++            info = file.query_info(
++                "standard::name", Gio.FileQueryInfoFlags.NONE, None
++            )
++
++            path: str | None = file.get_path()
++            if not path:
++                raise UnsupportedFileError("File has no local path")
+
+-            path: str = file.peek_path()
+             file_name: str = info.get_name()
+
+             self.setup_monitor_for_file(file)
+@@ -123,15 +146,29 @@ class AureaWindow(Adw.ApplicationWindow):
+             )
+             self.stack.props.visible_child_name = "welcome_page"
+             self.get_application().remove_action("reload")
+-            return None
++            return False
+
+-        return None
++        return True
+
+     @Gtk.Template.Callback()
+     def open_file_dialog(self, action: Gtk.Button) -> None:
+-        filter: Gtk.FileFilter = Gtk.FileFilter()
+-        filter.add_mime_type("application/xml")
+-        dialog = Gtk.FileDialog(default_filter=filter)
++        appstream_filter = Gtk.FileFilter()
++        appstream_filter.set_name(gettext("AppStream Metainfo"))
++        for mime_type in ALLOWED_MIME_TYPES:
++            appstream_filter.add_mime_type(mime_type)
++
++        all_filter = Gtk.FileFilter()
++        all_filter.set_name(gettext("All Files"))
++        all_filter.add_pattern("*")
++
++        filters = Gio.ListStore.new(Gtk.FileFilter)
++        filters.append(appstream_filter)
++        filters.append(all_filter)
++
++        dialog = Gtk.FileDialog(
++            filters=filters,
++            default_filter=appstream_filter,
++        )
+         dialog.open(self, None, self.on_file_selected)
+
+     def on_file_selected(
+@@ -150,20 +187,20 @@ class AureaWindow(Adw.ApplicationWindow):
+         return open_file(file)
+
+     def open_file_complete(self, file, result: Gio.Task) -> None:
+-        info: Gio.Task = file.query_info(
++        info: Gio.FileInfo = file.query_info(
+             "standard::name",
+             Gio.FileQueryInfoFlags.NONE,
+             None,
+-        )
++    )
+
+         try:
+             content_type: str = file.query_info(
+-                "standard::content-type", 0, None
++                "standard::content-type", Gio.FileQueryInfoFlags.NONE, None
+             ).get_content_type()
+
+-            if content_type != "application/xml":
++            if not _is_supported_content_type(content_type):
+                 raise UnsupportedFileError(
+-                    "Unsupported file type. Must be application/xml"
++                    f"Unsupported file type: {content_type}"
+                 )
+
+             contents: tuple = file.load_contents_finish(result)
+@@ -173,6 +210,10 @@ class AureaWindow(Adw.ApplicationWindow):
+                 # self.get_application().remove_action("reload")
+                 raise UnsupportedFileError("File without content")
+
++            path: str | None = file.get_path()
++            if not path:
++                raise UnsupportedFileError("File has no local path")
++
+         except (GLib.Error, UnsupportedFileError):
+             logger.exception("Could not load file contents")
+             self.toast_overlay.add_toast(
+@@ -183,7 +224,6 @@ class AureaWindow(Adw.ApplicationWindow):
+             self.style_manager.props.color_scheme = Adw.ColorScheme.DEFAULT
+             return
+
+-        path: str = file.peek_path()
+         file_name: str = info.get_name()
+         self.handle_file_input(path, file_name)
+
+@@ -247,53 +287,56 @@ class AureaWindow(Adw.ApplicationWindow):
+         try_again: bool = True,
+         timeout: int = 5,
+     ) -> None:
+-        metainfo_path: str = os.path.dirname(metainfo_path)
+-        metainfo_str_index: str = metainfo_file_name.rfind(".xml")
+-        icon_name: str = (
+-            metainfo_file_name[:metainfo_str_index].rsplit(".", 1)[0] + ".svg"
++        base_dir = os.path.dirname(metainfo_path)
++        xml_idx = metainfo_file_name.rfind(".xml")
++        stem = (
++            metainfo_file_name[:xml_idx] if xml_idx != -1 else metainfo_file_name
+         )
+-
+-        def navigate_directories(
+-            self,
+-            metainfo_file_name: str,
+-            metainfo_path: str,
+-            stop_event: Event,
+-        ) -> str | None:
+-            icon_path: str | None = None
+-            for root, dirs, files in os.walk(metainfo_path):
++        candidate_stems = {stem}
++        if "." in stem:
++            candidate_stems.add(stem.rsplit(".", 1)[0])
++            candidate_stems.add(stem.rsplit(".", 1)[-1])
++
++        icon_names = [f"{s}.svg" for s in candidate_stems] + [
++            f"{s}.png" for s in candidate_stems
++        ]
++
++        search_roots = [
++            base_dir,
++            "/usr/share/icons/hicolor/scalable/apps",
++            "/usr/local/share/icons/hicolor/scalable/apps",
++            os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps"),
++        ]
++        if try_again:
++            search_roots.append(os.path.dirname(os.path.dirname(base_dir)))
++
++        def navigate_directories(stop_event: Event) -> None:
++            for root_dir in search_roots:
+                 if stop_event.is_set():
+-                    return None
+-                if icon_name in files:
+-                    icon_path = os.path.join(root, icon_name)
+-                    break
+-
+-            # Workaround: If the icon is not found in the current directory,
+-            # attempt to locate it in the parent directory.
+-            if not icon_path:
+-                metainfo_path: str = os.path.dirname(
+-                    os.path.dirname(metainfo_path)
+-                )
+-                self.get_icon_file_path(
+-                    metainfo_path, metainfo_file_name, False
+-                )
+-                return None
+-
+-            return self.set_icon(icon_path)
++                    return
++                if not os.path.isdir(root_dir):
++                    continue
++                for name in icon_names:
++                    direct = os.path.join(root_dir, name)
++                    if os.path.isfile(direct):
++                        self.set_icon(direct)
++                        return
++                for root, _, files in os.walk(root_dir):
++                    if stop_event.is_set():
++                        return
++                    for name in icon_names:
++                        if name in files:
++                            self.set_icon(os.path.join(root, name))
++                            return
++
++            GLib.idle_add(self.set_icon, None)
+
+         stop_event = Event()
+-        thread = Thread(
+-            target=navigate_directories,
+-            args=(self, metainfo_file_name, metainfo_path, stop_event),
+-        )
+-
++        thread = Thread(target=navigate_directories, args=(stop_event,), daemon=True)
+         thread.start()
+         thread.join(timeout)
+-
+         if thread.is_alive():
+             stop_event.set()
+-            return
+-
+-        return
+
+     def set_icon(self, icon_path: str) -> None:
+         if not icon_path:

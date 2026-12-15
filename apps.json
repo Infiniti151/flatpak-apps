@@ -14,6 +14,13 @@
         "auto-update": true
     },
     {
+        "app_name": "aurea",
+        "upstream_repo": "CleoMenezesJr/Aurea",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "biblioteca",
         "upstream_repo": "sonnyp/Biblioteca",
         "provider": "github",

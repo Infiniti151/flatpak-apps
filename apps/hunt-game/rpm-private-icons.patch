@@ -1,3 +1,8 @@
+Install application-specific action icons.
+
+Install action icons under an application-specific icon directory instead of the shared hicolor theme, and register the private icon directory with GTK at application startup to prevent icon-name clashes.
+
+---
 diff --git a/data/icons/meson.build b/data/icons/meson.build
 index df30a6d..abac4ba 100644
 --- a/data/icons/meson.build
@@ -17,22 +22,22 @@ index 1505105..fe4957c 100644
 @@ -17,12 +17,12 @@
  #
  # SPDX-License-Identifier: GPL-3.0-or-later
- 
+
 -import sys, gi
 +import os, sys, gi
- 
+
  gi.require_version('Gtk', '4.0')
  gi.require_version('Adw', '1')
- 
+
 -from gi.repository import Gtk, Gio, Adw
 +from gi.repository import Gtk, Gio, Adw, Gdk
  from .window import HuntWindow
- 
+
  class HuntApplication(Adw.Application):
 @@ -33,6 +33,12 @@ class HuntApplication(Adw.Application):
          self.create_action('about', self.on_about_action)
          self.create_action('help', self.help_action, ['<primary>h'])
- 
+
 +    def do_startup(self):
 +        Adw.Application.do_startup(self)
 +        # Icons shipped in a private directory (avoids clashes in the shared hicolor theme)

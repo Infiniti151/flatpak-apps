@@ -1,3 +1,8 @@
+Rename the installed executable to `hunt-game`.
+
+Rename the generated executable from `hunt` to `hunt-game` and update the desktop entry and D-Bus service definitions to reference the new executable name, ensuring application launch and D-Bus activation remain consistent.
+
+---
 diff --git a/data/io.github.swordpuffin.hunt.desktop.in b/data/io.github.swordpuffin.hunt.desktop.in
 index a40bf87..2350e46 100644
 --- a/data/io.github.swordpuffin.hunt.desktop.in
@@ -24,7 +29,7 @@ index b4c91cb..17bbd2a 100644
 --- a/src/meson.build
 +++ b/src/meson.build
 @@ -19,7 +19,7 @@ conf.set('pkgdatadir', pkgdatadir)
- 
+
  configure_file(
    input: 'hunt.in',
 -  output: 'hunt',

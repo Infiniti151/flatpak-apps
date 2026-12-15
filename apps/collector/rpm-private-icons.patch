@@ -1,3 +1,8 @@
+Install application-specific action icons.
+
+Install action icons under an application-specific icon directory instead of the shared hicolor theme, and register the private icon directory with GTK at application startup to prevent icon-name clashes.
+
+---
 diff --git a/data/icons/hicolor/scalable/actions/meson.build b/data/icons/hicolor/scalable/actions/meson.build
 index 98e46ad..c83edf1 100644
 --- a/data/icons/hicolor/scalable/actions/meson.build
