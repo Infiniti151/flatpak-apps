@@ -3,7 +3,8 @@
 
 Updates ``apps/<app_name>/<app_name>.spec`` by:
 1. Setting the ``Version:`` header to ``0``.
-2. Removing the ``%changelog`` section (and any trailing lines under it).
+2. Resetting ``dev`` branch segments in ``Patch*`` URLs to ``main``.
+3. Removing the ``%changelog`` section (and any trailing lines under it).
 
 Usage:
     reset_spec <app_name> [<app_name> ...]
@@ -22,7 +23,15 @@ import sys
 from pathlib import Path
 
 VERSION_RE = re.compile(r"^Version:[ \t]+\S+")
+PATCH_RE = re.compile(r"^Patch\d*:[ \t]+\S+", re.IGNORECASE)
 CHANGELOG_RE = re.compile(r"^%changelog\b")
+
+# Matches common forge/git URL branch segments like /blob/dev/, /raw/dev/,
+# /-/raw/dev/, /src/branch/dev/, or a bare /dev/ segment without touching
+# unrelated words like "developer" or "/dev/null".
+DEV_BRANCH_RE = re.compile(
+    r"(?<=://)([^/\s]+(?:/[^/\s]+)+?)/(?:((?:-/)?(?:blob|raw|tree|src/branch)/))?dev(?=(?:/|[?#]|$))"
+)
 
 
 def supports_color(mode: str) -> bool:
@@ -75,6 +84,17 @@ def _rewrite_version_line(line: str, stripped: str) -> tuple[str, bool]:
     return updated, updated != line
 
 
+def _rewrite_patch_line(line: str, stripped: str) -> tuple[str, bool]:
+    """Reset dev branch references in a Patch URL to main."""
+    newline = line[len(stripped) :]
+    updated_stripped = DEV_BRANCH_RE.sub(
+        lambda m: f"{m.group(1)}/{m.group(2) or ''}main",
+        stripped,
+    )
+    updated = f"{updated_stripped}{newline}"
+    return updated, updated != line
+
+
 def _trim_trailing_blanks(lines: list[str]) -> list[str]:
     """Drop trailing blank lines left before a removed %changelog section."""
     while lines and lines[-1].strip() == "":
@@ -84,9 +104,10 @@ def _trim_trailing_blanks(lines: list[str]) -> list[str]:
     return lines
 
 
-def reset_spec_text(content: str) -> tuple[str, bool, bool]:
-    """Return (updated_content, version_changed, changelog_removed)."""
+def reset_spec_text(content: str) -> tuple[str, bool, bool, bool]:
+    """Return (updated_content, version_changed, patches_changed, changelog_removed)."""
     version_changed = False
+    patches_changed = False
     changelog_removed = False
     output: list[str] = []
 
@@ -100,19 +121,26 @@ def reset_spec_text(content: str) -> tuple[str, bool, bool]:
             rewritten, changed = _rewrite_version_line(line, stripped)
             version_changed = version_changed or changed
             output.append(rewritten)
+        elif PATCH_RE.match(stripped):
+            rewritten, changed = _rewrite_patch_line(line, stripped)
+            patches_changed = patches_changed or changed
+            output.append(rewritten)
         else:
             output.append(line)
 
     if changelog_removed:
         output = _trim_trailing_blanks(output)
 
-    return "".join(output), version_changed, changelog_removed
+    return "".join(output), version_changed, patches_changed, changelog_removed
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="reset_spec",
-        description="Reset Version to 0 and strip %changelog in apps/<app>/<app>.spec.",
+        description=(
+            "Reset Version to 0, Patch* URL branches from dev to main, "
+            "and strip %changelog in apps/<app>/<app>.spec."
+        ),
     )
     parser.add_argument(
         "apps",
@@ -156,11 +184,13 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         original = spec_path.read_text(encoding="utf-8")
-        updated, version_changed, changelog_removed = reset_spec_text(original)
+        updated, version_changed, patches_changed, changelog_removed = reset_spec_text(original)
 
         details: list[str] = []
         if version_changed:
             details.append(palette.info("Version -> 0"))
+        if patches_changed:
+            details.append(palette.info("Patch* dev -> main"))
         if changelog_removed:
             details.append(palette.info("removed %changelog"))
 
