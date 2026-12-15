@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           teclas
-Version:        3.1.1
+Version:        3.2.0
 Release:        1%{?dist}
 Summary:        Learn touch typing
 License:        GPL-3.0-or-later AND MIT AND Unicode-3.0
@@ -94,6 +94,19 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 3.2.0-1
+- The text to type is shown in a single line, with the typed part highlighted
+- A pending dead key is shown on the next letter, e.g. the accent of “ó” before typing the “o”
+- Screen readers can read the text to type and announce the next key to press, including the dead key for accented letters, mistakes and clean runs
+- The repetition counter now counts clean runs
+- Clearer lesson page with a larger lesson title
+- The Start Lesson button can be used with the keyboard
+- The on-screen keyboard no longer overlaps its symbols with large text
+- Replaced the main menu with an About button
+- The About dialog and the course completion page show the Mundi and Keypunch icons
+- The welcome pages use the default text size and show all their icons
+- ... (see upstream for full release notes)
+
 * Mon Dec 14 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 3.1.1-1
 - Keyboard layouts that keep the US key positions, such as Italian (US) or German (US), now use the US keyboard and lessons
 - Unsupported US-based layouts, such as Russian (US, phonetic), now show the unsupported layout banner
