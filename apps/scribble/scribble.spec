@@ -4,7 +4,7 @@
 %global         __brp_mangle_shebangs_exclude_from ^/usr/src/debug/.*$
 
 Name:           scribble
-Version:        1.17.0
+Version:        1.17.1
 Release:        1%{?dist}
 Summary:        Take handwritten notes and homework
 License:        GPL-3
@@ -78,6 +78,10 @@ Made for a pen and a touchscreen used together: the pen draws, and your finger p
 %{_metainfodir}/*.metainfo.xml
 
 %changelog
+* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.17.1-1
+- A bug fix release for the camera.
+- The camera is found again in the Flatpak version, also on systems where the kernel does not list camera capabilities
+
 * Sat Dec 12 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.17.0-1
 - Take photos and screenshots straight into Scribble.
 - A new My Photos folder in the Pictures panel, with a Take Picture button that turns the window into a camera: the rear camera is preselected, you can switch cameras, zoom digitally with a slider and take the photo
