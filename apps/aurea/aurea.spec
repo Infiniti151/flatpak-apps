@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           aurea
-Version:        0
+Version:        1.7.0
 Release:        1%{?dist}
 Summary:        Flatpak metainfo banner previewer
 License:        GPL-3.0-or-later
@@ -70,3 +70,9 @@ chmod 0755 %{buildroot}%{_bindir}/%{name}
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Tue Dec 15 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.7.0-1
+- GNOME 50 runtime
+- Blueprint 0.22.2
+- Pillow 12.3.0
