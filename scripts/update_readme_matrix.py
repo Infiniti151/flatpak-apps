@@ -37,6 +37,7 @@ FORGE_LABELS = {"github": "GitHub", "gitlab": "GitLab", "codeberg": "Codeberg"}
 
 DEFAULT_BRANCHES = ("main", "master")
 
+
 class SpecError(Exception):
     """Raised when an app's spec file is missing or incomplete."""
 
@@ -61,14 +62,15 @@ def format_title(summary):
     """Capitalise only the first letter of the spec Summary."""
     return summary[:1].upper() + summary[1:] if summary else ""
 
-def _tag_exists(platform, host, owner, repo, tag):
+
+def _tag_exists(platform, host, owner, repo, tag, project_path=None):
     """Return True if a tag ref exists in the upstream repository."""
     encoded_tag = quote(tag, safe="")
     if platform == "github":
         url = f"https://api.github.com/repos/{owner}/{repo}/git/ref/tags/{encoded_tag}"
         return fetch_json(url) is not None
     if platform == "gitlab":
-        encoded_project = f"{owner}%2F{repo}"
+        encoded_project = quote(project_path or f"{owner}/{repo}", safe="")
         url = f"https://{host}/api/v4/projects/{encoded_project}/repository/tags/{encoded_tag}"
         return fetch_json(url) is not None
     if platform == "codeberg":
@@ -77,14 +79,14 @@ def _tag_exists(platform, host, owner, repo, tag):
     return False
 
 
-def _detect_default_branch(platform, host, owner, repo):
+def _detect_default_branch(platform, host, owner, repo, project_path=None):
     """Return 'main' or 'master' if either branch exists, else 'main'."""
     for branch in DEFAULT_BRANCHES:
         encoded_branch = quote(branch, safe="")
         if platform == "github":
             url = f"https://api.github.com/repos/{owner}/{repo}/branches/{encoded_branch}"
         elif platform == "gitlab":
-            encoded_project = f"{owner}%2F{repo}"
+            encoded_project = quote(project_path or f"{owner}/{repo}", safe="")
             url = f"https://{host}/api/v4/projects/{encoded_project}/repository/branches/{encoded_branch}"
         elif platform == "codeberg":
             url = f"https://codeberg.org/api/v1/repos/{owner}/{repo}/branches/{encoded_branch}"
@@ -95,6 +97,7 @@ def _detect_default_branch(platform, host, owner, repo):
             return branch
 
     return "main"
+
 
 def parse_spec_file(spec_path):
     """Parses Name, Version, Summary, %global forgeurl, %global app_id, and URL from the spec file."""
@@ -144,6 +147,7 @@ def parse_spec_file(spec_path):
 
     return metadata["NAME"], metadata["VERSION"], url, app_id, summary, tag
 
+
 def fetch_json(api_url):
     try:
         req = Request(api_url, headers={"User-Agent": USER_AGENT})
@@ -152,13 +156,15 @@ def fetch_json(api_url):
     except Exception:
         return None
 
+
 def _fetch_github_platform(host, owner, repo, ref):
     tree_data = fetch_json(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
     tree_entries = tree_data.get("tree", []) if tree_data else []
     return "github", ref, tree_entries, host
 
-def _fetch_gitlab_platform(host, owner, repo, ref):
-    encoded_project = f"{owner}%2F{repo}"
+
+def _fetch_gitlab_platform(host, owner, repo, ref, project_path=None):
+    encoded_project = quote(project_path or f"{owner}/{repo}", safe="")
     tree_data = fetch_json(
         f"https://{host}/api/v4/projects/{encoded_project}/repository/tree"
         f"?recursive=true&per_page=100&ref={quote(ref, safe='')}"
@@ -166,20 +172,23 @@ def _fetch_gitlab_platform(host, owner, repo, ref):
     tree_entries = tree_data if isinstance(tree_data, list) else []
     return "gitlab", ref, tree_entries, host
 
+
 def _fetch_codeberg_platform(host, owner, repo, ref):
     tree_data = fetch_json(f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
     tree_entries = tree_data.get("tree", []) if tree_data else []
     return "codeberg", ref, tree_entries, host
 
-def get_platform_details(host, owner, repo, ref):
+
+def get_platform_details(host, owner, repo, ref, project_path=None):
     """Determine platform and tree entries for the given tag."""
     if host == "github.com" or host.endswith(".github.com"):
         return _fetch_github_platform(host, owner, repo, ref)
     if "gitlab" in host or host == "gitlab.gnome.org":
-        return _fetch_gitlab_platform(host, owner, repo, ref)
+        return _fetch_gitlab_platform(host, owner, repo, ref, project_path=project_path)
     if host == "codeberg.org" or host.endswith(".codeberg.org"):
         return _fetch_codeberg_platform(host, owner, repo, ref)
     return "github", ref, [], host
+
 
 def build_raw_url(platform, host, owner, repo, ref, path):
     if platform == "gitlab":
@@ -188,6 +197,7 @@ def build_raw_url(platform, host, owner, repo, ref, path):
         ref_kind = "branch" if ref in DEFAULT_BRANCHES else "tag"
         return f"https://codeberg.org/{owner}/{repo}/raw/{ref_kind}/{ref}/{path}"
     return f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}"
+
 
 def score_icon(path, filename, icon_regex):
     """Scores a candidate icon path on a unified priority scale (-1 means ignore)."""
@@ -227,6 +237,7 @@ def score_icon(path, filename, icon_regex):
 
     return -1
 
+
 def find_best_icon(tree_entries, icon_regex, platform, host, owner, repo, branch):
     best_url = None
     best_score = -1
@@ -247,6 +258,7 @@ def find_best_icon(tree_entries, icon_regex, platform, host, owner, repo, branch
             break
 
     return best_url
+
 
 def url_exists(url):
     """Return True if the URL answers with a 2xx status."""
@@ -273,6 +285,7 @@ def get_fallback_icon(platform, host, owner, repo, ref, app_name, app_id=""):
                     return candidate
     return None
 
+
 def _detect_platform(host):
     if host == "github.com" or host.endswith(".github.com"):
         return "github", host
@@ -287,16 +300,23 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     """Scans repository tree using APIs to locate an application icon."""
     parsed = urlparse(url)
     host = parsed.netloc.lower()
-    path_parts = [p for p in parsed.path.strip("/").split("/") if p]
+    path_parts = [re.sub(r"\.git$", "", p) for p in parsed.path.strip("/").split("/") if p]
 
     if len(path_parts) < 2:
         return None, "github", "", ""
 
-    owner, repo = path_parts[0], path_parts[1]
-    repo = re.sub(r"\.git$", "", repo)
+    platform, instance_host = _detect_platform(host)
+    owner = path_parts[0]
+    if platform == "gitlab" and len(path_parts) > 2:
+        # GitLab supports nested subgroups: /<group>/<subgroup>/<project>
+        repo = "/".join(path_parts[1:])
+        api_project_path = "/".join(path_parts)
+    else:
+        repo = path_parts[1]
+        api_project_path = f"{owner}/{repo}"
 
-    # Build candidate names: app_name, repo name, app_id, and last part of app_id
-    candidates = {app_name, app_name.replace("-", "").replace("_", "").lower(), repo.lower()}
+    repo_leaf = repo.split("/")[-1].lower()
+    candidates = {app_name, app_name.replace("-", "").replace("_", "").lower(), repo_leaf}
     if app_id:
         candidates.add(app_id.lower())
         candidates.add(app_id.split(".")[-1].lower())
@@ -305,22 +325,23 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     pattern = r"(^|\.)(" + "|".join(re.escape(c) for c in candidates) + r")\.(svg|png)$"
     icon_regex = re.compile(pattern, re.IGNORECASE)
 
-    platform, instance_host = _detect_platform(host)
     target_ref = ref
-    if ref and not _tag_exists(platform, instance_host, owner, repo, ref):
-        target_ref = _detect_default_branch(platform, instance_host, owner, repo)
+    if ref and not _tag_exists(platform, instance_host, owner, repo, ref, project_path=api_project_path):
+        target_ref = _detect_default_branch(
+            platform, instance_host, owner, repo, project_path=api_project_path
+        )
         print(
-            f"{YELLOW}Warning: tag '{ref}' not found for {owner}/{repo}; "
+            f"{YELLOW}Warning: tag '{ref}' not found for {api_project_path}; "
             f"searching '{target_ref}' branch instead (consider using %global commit in spec).{RESET}",
             file=sys.stderr,
         )
 
     _, resolved_ref, tree_entries, instance_host = get_platform_details(
-        instance_host, owner, repo, target_ref
+        instance_host, owner, repo, target_ref, project_path=api_project_path
     )
     if not tree_entries:
         print(
-            f"{YELLOW}Warning: no repository tree for {owner}/{repo} at '{resolved_ref}'; "
+            f"{YELLOW}Warning: no repository tree for {api_project_path} at '{resolved_ref}'; "
             f"falling back to guessed icon paths.{RESET}",
             file=sys.stderr,
         )
@@ -331,7 +352,7 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     if not best_url:
         if tree_entries:
             print(
-                f"{YELLOW}Warning: no matching icon in tree for {owner}/{repo} at '{resolved_ref}'; "
+                f"{YELLOW}Warning: no matching icon in tree for {api_project_path} at '{resolved_ref}'; "
                 f"trying guessed icon paths.{RESET}",
                 file=sys.stderr,
             )
@@ -339,7 +360,8 @@ def get_icon_url(url, app_name, app_id="", ref=""):
             platform, instance_host, owner, repo, resolved_ref, app_name, app_id
         )
 
-    return best_url, platform, f"{owner}/{repo}", host
+    return best_url, platform, api_project_path, host
+
 
 def build_markdown_entry(app_name, version, url, icon_url, app_id, summary, platform):
     """Builds one README table row."""
@@ -357,6 +379,7 @@ def build_markdown_entry(app_name, version, url, icon_url, app_id, summary, plat
         f'| {app_name} | <p align="center"><img src="{icon_url}" width="48" alt="{alt}"{title_attr} '
         f'style="vertical-align:middle"></p> | {" • ".join(links)} | {version} | {copr_badge} |\n'
     )
+
 
 def find_app_list_bounds(readme_lines, heading="App List"):
     """Return (start, end) line indices of the '## App List' section.
@@ -376,6 +399,7 @@ def find_app_list_bounds(readme_lines, heading="App List"):
         len(readme_lines),
     )
     return start + 1, end
+
 
 def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summary="", platform="github", force=False):
     """Step 1: Inserts or replaces a sorted application entry in the README's '## App List' table."""
@@ -424,7 +448,7 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
                 matrix_rows.append(line)
             else:
                 matrix_rows.append(markdown_entry)
-                matrix_rows.sort(key=lambda x: x.split('|')[1].strip().lower())
+                matrix_rows.sort(key=lambda x: x.split("|")[1].strip().lower())
                 final_section_lines.extend(matrix_rows)
                 final_section_lines.append(line)
                 matrix_rows = []
@@ -434,7 +458,7 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
 
     if in_matrix_block:
         matrix_rows.append(markdown_entry)
-        matrix_rows.sort(key=lambda x: x.split('|')[1].strip().lower())
+        matrix_rows.sort(key=lambda x: x.split("|")[1].strip().lower())
         final_section_lines.extend(matrix_rows)
 
     final_readme_lines = readme_lines[:section_start] + final_section_lines + readme_lines[section_end:]
@@ -443,6 +467,7 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
         f.writelines(final_readme_lines)
 
     print(f"{GREEN}[Step 1/2] Successfully inserted sorted entry for '{app_name}' (v{version}) into README.md.{RESET}")
+
 
 def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force=False):
     """Step 2: Inserts or replaces an apps.json entry, preserving alphabetical order."""
@@ -483,6 +508,7 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
 
     action = "updated" if existing_index is not None else "inserted"
     print(f"{GREEN}[Step 2/2] Successfully {action} sorted entry for '{app_name}' in apps.json.{RESET}")
+
 
 def process_app(root_dir, app_name, force=False):
     """Runs both README and apps.json updates for a single app."""

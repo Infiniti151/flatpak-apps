@@ -1,0 +1,141 @@
+Install application-specific plugin icons.
+
+Install plugin icons under an application-specific icon directory instead of the shared hicolor theme, and register the private icon directory with GTK at application startup to prevent icon-name clashes.
+
+---
+diff --git a/data/icons/meson.build b/data/icons/meson.build
+index 43fdd83..a57b7be 100644
+--- a/data/icons/meson.build
++++ b/data/icons/meson.build
+@@ -15,5 +15,5 @@ install_data(
+ plugins_dir = 'hicolor' / 'scalable' / 'plugins'
+ install_data(
+   plugins_dir / 'plugin_unavaible_icon.svg',
+-  install_dir: get_option('datadir') / 'icons' / plugins_dir
++  install_dir: get_option('datadir') / meson.project_name() / 'icons'
+ )
+diff --git a/src/com.odnoyko.valot.src.gresource.xml b/src/com.odnoyko.valot.src.gresource.xml
+index 6d9f178..75ae2b0 100644
+--- a/src/com.odnoyko.valot.src.gresource.xml
++++ b/src/com.odnoyko.valot.src.gresource.xml
+@@ -104,6 +104,7 @@
+
+     <!-- Global Utils -->
+     <file>utils/InputValidator.js</file>
++    <file>utils/iconPaths.js</file>
+
+     <!-- Data Layer -->
+     <file>data/DataProvider.js</file>
+@@ -168,4 +169,4 @@
+     <!-- Plugin API -->
+     <file>core/api/PluginAPI.js</file>
+   </gresource>
+-</gresources>
++</gresources>
+\ No newline at end of file
+diff --git a/src/ui/components/dialogs/PluginInfoDialog.js b/src/ui/components/dialogs/PluginInfoDialog.js
+index e1a0a86..fc8d39b 100644
+--- a/src/ui/components/dialogs/PluginInfoDialog.js
++++ b/src/ui/components/dialogs/PluginInfoDialog.js
+@@ -3,6 +3,7 @@ import Gtk from 'gi://Gtk?version=4.0';
+ import Adw from 'gi://Adw?version=1';
+ import Gio from 'gi://Gio';
+ import GLib from 'gi://GLib';
++import { getDefaultPluginIconPath } from '../../../utils/iconPaths.js';
+
+ export const PluginInfoDialog = GObject.registerClass({
+     GTypeName: 'PluginInfoDialog',
+@@ -42,7 +43,7 @@ export const PluginInfoDialog = GObject.registerClass({
+                         icon.set_margin_start(6);
+                     } catch (error) {
+                         // Failed to load icon, use default
+-                        const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++                        const defaultIconPath = getDefaultPluginIconPath();
+                         icon = Gtk.Image.new_from_file(defaultIconPath);
+                         icon.set_pixel_size(32);
+                         icon.set_margin_start(6);
+@@ -50,7 +51,7 @@ export const PluginInfoDialog = GObject.registerClass({
+                 } else {
+                     // For Official/Public plugins - use default icon
+                     // Icon URL loading would require async, so we use default
+-                    const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++                    const defaultIconPath = getDefaultPluginIconPath();
+                     icon = Gtk.Image.new_from_file(defaultIconPath);
+                     icon.set_pixel_size(32);
+                     icon.set_margin_start(6);
+@@ -65,7 +66,7 @@ export const PluginInfoDialog = GObject.registerClass({
+             }
+         } else {
+             // No icon specified - use default
+-            const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++            const defaultIconPath = getDefaultPluginIconPath();
+             icon = Gtk.Image.new_from_file(defaultIconPath);
+             icon.set_pixel_size(32);
+             icon.set_margin_start(6);
+diff --git a/src/ui/components/dialogs/PluginManagerDialog.js b/src/ui/components/dialogs/PluginManagerDialog.js
+index 367d0d9..e12d0f1 100644
+--- a/src/ui/components/dialogs/PluginManagerDialog.js
++++ b/src/ui/components/dialogs/PluginManagerDialog.js
+@@ -13,6 +13,7 @@ import Soup from 'gi://Soup?version=3.0';
+ import GdkPixbuf from 'gi://GdkPixbuf';
+
+ import { PluginInfoDialog } from './PluginInfoDialog.js';
++import { getDefaultPluginIconPath } from '../../../utils/iconPaths.js';
+
+ export const PluginManagerDialog = GObject.registerClass({
+     GTypeName: 'PluginManagerDialog',
+@@ -724,7 +725,7 @@ export const PluginManagerDialog = GObject.registerClass({
+         const bannerGroup = new Adw.PreferencesGroup({
+             title: _('The plugins manager needs the internet to download new plugins.'),
+             description: _('Valot is a flatpak and runs in a sandbox, you can install plugins also from .zip files, but if you want to download them from the Plugin Manager you need to give network access.'),
+-            css_classes: ['error','internet_checker'],
++            css_classes: ['error', 'internet_checker'],
+         });
+
+         // Command row with white background
+@@ -974,19 +975,19 @@ export const PluginManagerDialog = GObject.registerClass({
+                     icon.set_pixel_size(32);
+                 } catch (e) {
+                     // Failed to load icon, use default
+-                    const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++                    const defaultIconPath = getDefaultPluginIconPath();
+                     icon = Gtk.Image.new_from_file(defaultIconPath);
+                     icon.set_pixel_size(32);
+                 }
+             } else {
+                 // Icon file doesn't exist, use default
+-                const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++                const defaultIconPath = getDefaultPluginIconPath();
+                 icon = Gtk.Image.new_from_file(defaultIconPath);
+                 icon.set_pixel_size(32);
+             }
+         } else {
+             // No icon in manifest, use default
+-            const defaultIconPath = '/app/share/icons/hicolor/scalable/plugins/plugin_unavaible_icon.svg';
++            const defaultIconPath = getDefaultPluginIconPath();
+             icon = Gtk.Image.new_from_file(defaultIconPath);
+             icon.set_pixel_size(32);
+         }
+diff --git a/src/utils/iconPaths.js b/src/utils/iconPaths.js
+new file mode 100644
+index 0000000..37e9429
+--- /dev/null
++++ b/src/utils/iconPaths.js
+@@ -0,0 +1,16 @@
++import GLib from 'gi://GLib';
++
++export function getDefaultPluginIconPath() {
++    const relSegments = ['valot', 'icons', 'plugin_unavaible_icon.svg'];
++    const systemDirs = GLib.get_system_data_dirs() || [];
++
++    for (const dir of systemDirs) {
++        const candidate = GLib.build_filenamev([dir, ...relSegments]);
++        if (GLib.file_test(candidate, GLib.FileTest.EXISTS)) {
++            return candidate;
++        }
++    }
++
++    const fallbackBase = systemDirs[0] || '/usr/share';
++    return GLib.build_filenamev([fallbackBase, ...relSegments]);
++}
+\ No newline at end of file

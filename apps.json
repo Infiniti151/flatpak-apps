@@ -742,6 +742,13 @@
         "auto-update": true
     },
     {
+        "app_name": "valot",
+        "upstream_repo": "valot/app/valot",
+        "provider": "gitlab",
+        "instance": "gitlab.com",
+        "auto-update": true
+    },
+    {
         "app_name": "video-trimmer",
         "upstream_repo": "YaLTeR/video-trimmer",
         "provider": "gitlab",
