@@ -22,7 +22,8 @@ EOF
 # Stage 2: Protected base dependencies
 FROM base AS dependencies
 
-RUN dnf install -y \
+RUN dnf upgrade -y && \
+    dnf install -y \
         ccache \
         dnf-plugins-core \
         desktop-rpm-macros \
@@ -39,18 +40,6 @@ RUN dnf install -y \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- ip-lookup dependencies --- \
-    'pkgconfig(glib-2.0)' \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gettext \
-    gtk-update-icon-cache \
-    libappstream-glib \
-    meson \
-    python3-devel && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
