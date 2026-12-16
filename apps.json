@@ -483,6 +483,13 @@
         "auto-update": true
     },
     {
+        "app_name": "multiplication-puzzle",
+        "upstream_repo": "mterry/gmult",
+        "provider": "gitlab",
+        "instance": "gitlab.gnome.org",
+        "auto-update": true
+    },
+    {
         "app_name": "mundi",
         "upstream_repo": "nacho/mundi",
         "provider": "github",
