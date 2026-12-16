@@ -87,5 +87,6 @@ jobs:
             ${{ steps.prep.outputs.image_name }}:${{ github.sha }}
           build-args: |
             FEDORA_VER=${{ vars.VER }}
+          no-cache-filters: ${{ vars.STAGE }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
