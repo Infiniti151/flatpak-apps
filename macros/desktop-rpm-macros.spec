@@ -28,6 +28,9 @@ install -pm 0644 %{SOURCE0} %{buildroot}%{_rpmconfigdir}/macros.d/macros.desktop
 %{_rpmconfigdir}/macros.d/macros.desktop
 
 %changelog
+* Wed Dec 16 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.3.0-1
+- Added desktop packaging macro for appdata files
+
 * Mon Nov 16 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
 - Added desktop packaging macro for fonts
 

@@ -1,5 +1,6 @@
 # Desktop application directories
 %_appsdir                %{_datadir}/applications
+%_appdatadir             %{_datadir}/appdata
 %_autostartdir           %{_datadir}/autostart
 %_scalableiconsdir       %{_datadir}/icons/hicolor/scalable/apps
 %_symboliciconsdir       %{_datadir}/icons/hicolor/symbolic/apps
