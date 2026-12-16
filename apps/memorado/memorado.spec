@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           memorado
-Version:        0
+Version:        0.7
 Release:        1%{?dist}
 Summary:        Memorize anything
 License:        GPL-3.0-or-later
@@ -71,3 +71,7 @@ sed -i "s/install_mode: 'r-xr--r--'/install_mode: 'rwxr-xr-x'/g" src/meson.build
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Wed Dec 16 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.7-1
+- Better handling for longer text on cards.
