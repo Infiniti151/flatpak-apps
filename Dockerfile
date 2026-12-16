@@ -16,6 +16,7 @@ RUN echo -e "color=always\nmax_parallel_downloads=10" >> /etc/dnf/dnf.conf && \
     cat > /etc/xdg/rpmlint/rpmcrab.toml <<'EOF'
 Filters = [
 "no-copyright-comment",
+"patch-tag",
 ]
 EOF
 
@@ -40,18 +41,6 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- save-desktop dependencies --- \
-    'pkgconfig(glib-2.0)' \
-    appstream \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gettext \
-    gtk-update-icon-cache \
-    meson \
-    python3-devel && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace

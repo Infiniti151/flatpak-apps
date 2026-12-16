@@ -651,6 +651,13 @@
         "auto-update": true
     },
     {
+        "app_name": "save-desktop",
+        "upstream_repo": "vikdevelop/SaveDesktop",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "scribble",
         "upstream_repo": "petsoi/scribble",
         "provider": "codeberg",
