@@ -4,7 +4,7 @@
 %global         upstream_name iplookup
 
 Name:           ip-lookup
-Version:        0
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Find info about an IP address
 License:        GPL-3.0-or-later
@@ -65,3 +65,8 @@ sed -i -E "s/args:[[:space:]]*\['validate'/args: ['--nonet', 'validate-relax'/" 
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_appdatadir}/%{app_id}.appdata.xml
+
+%changelog
+* Wed Dec 16 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.5.0-1
+- LibAdapta support (set environment variable `LIBADAPTA=1`)
+- Brazilian Portuguese translation
