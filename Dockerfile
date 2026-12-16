@@ -1,13 +1,14 @@
+
 ARG FEDORA_VER=version
 
-FROM fedora:${FEDORA_VER}
+# Stage 1: DNF/rpmlint config & COPR repos
+FROM fedora:${FEDORA_VER} AS base
 
 ENV TERM="xterm-256color" \
     CCACHE_COMPILERCHECK=content \
     CCACHE_MAXSIZE=2G \
     CARGO_INCREMENTAL=0
 
-# Layer 1: DNF/rpmlint config & COPR repos (only re-runs if this layer changes or cache is busted)
 RUN echo -e "color=always\nmax_parallel_downloads=10" >> /etc/dnf/dnf.conf && \
     mkdir -p /etc/xdg/rpmlint && \
     dnf copr enable -y infiniti151/flatpak-apps && \
@@ -18,8 +19,11 @@ Filters = [
 ]
 EOF
 
-# Layer 2: Protected base dependencies (re-runs when protected deps change or Layer 1 changes, picking up updates)
-RUN dnf install -y \
+# Stage 2: Protected base dependencies
+FROM base AS dependencies
+
+RUN dnf upgrade -y && \
+    dnf install -y \
         ccache \
         dnf-plugins-core \
         desktop-rpm-macros \
@@ -32,7 +36,9 @@ RUN dnf install -y \
     dnf clean all && \
     rm -rf /var/cache/dnf/*
 
-# Layer 3: App-specific build dependencies (managed by scripts/update_dockerfile.py)
+# Stage 3: App-specific build dependencies (managed by scripts/update_dockerfile.py)
+FROM dependencies AS builder
+
 # --- APP_DEPS_START ---
 # --- APP_DEPS_END ---
 

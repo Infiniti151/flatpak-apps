@@ -1,6 +1,6 @@
 %global         app_id        com.markwyner.ratio
 %global         forgeurl      https://codeberg.org/markwyner/ratio-for-linux
-%global         commit        998ff7bb6e3568a060d8e8158d696aa8ab13d6d5
+%global         tag           v%{version}
 
 Name:           ratio
 Version:        1.0.6

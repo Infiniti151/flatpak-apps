@@ -71,7 +71,7 @@ Features
 %{_scalableiconsdir}/*.svg
 %{_symboliciconsdir}/*.svg
 %{_gschemasdir}/*.gschema.xml
-%{_datadir}/appdata/*.appdata.xml
+%{_appdatadir}/*.appdata.xml
 
 
 %changelog

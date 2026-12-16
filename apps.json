@@ -392,6 +392,13 @@
         "auto-update": true
     },
     {
+        "app_name": "ip-lookup",
+        "upstream_repo": "Bytezz/IPLookup-gtk",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "jogger",
         "upstream_repo": "baarkerlounger/jogger",
         "provider": "codeberg",
@@ -606,7 +613,7 @@
         "upstream_repo": "markwyner/ratio-for-linux",
         "provider": "codeberg",
         "instance": "",
-        "auto-update": false
+        "auto-update": true
     },
     {
         "app_name": "recall",
