@@ -462,6 +462,13 @@
         "auto-update": true
     },
     {
+        "app_name": "memorado",
+        "upstream_repo": "wbernard/Memorado",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "missioncenter",
         "upstream_repo": "mission-center-devs/mission-center",
         "provider": "gitlab",
