@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           bouncer
-Version:        51.0.0
+Version:        51.1.0
 Release:        1%{?dist}
 Summary:        Keep the riffraff out
 License:        MPL-2.0
@@ -82,6 +82,19 @@ Debian
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Wed Dec 16 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 51.1.0-1
+- Display network names containing special characters correctly
+- Keep prompting for networks whose firewall zone could not be set
+- Change the correct network's firewall zone after NetworkManager restarts
+- Allow the dashboard to reopen after it is closed while monitoring
+- Avoid increasing memory use when reopening the dashboard
+- Keep remembered networks consistent when saving changes at the same time
+- Stop monitoring startup and reset dashboard status if remembered networks cannot be loaded
+- Prevent duplicate dashboards when opening Bouncer repeatedly during startup
+- Keep startup and monitoring unavailable when required firewalld queries fail
+- Avoid duplicate firewall zones in zone selection lists
+- ... (see upstream for full release notes)
+
 * Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 51.0.0-1
 - Use GNOME 51
 - Improve dashboard navigation in narrow windows
