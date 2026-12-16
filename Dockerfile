@@ -40,6 +40,21 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
+RUN dnf install -y \
+    # --- multiplication-puzzle dependencies --- \
+    'pkgconfig(glib-2.0)' \
+    'pkgconfig(gtk4)' \
+    'pkgconfig(libadwaita-1)' \
+    appstream \
+    blueprint-compiler \
+    desktop-file-utils \
+    forge-srpm-macros \
+    gettext \
+    gtk-update-icon-cache \
+    meson \
+    valac && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
