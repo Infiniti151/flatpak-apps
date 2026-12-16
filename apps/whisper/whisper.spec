@@ -70,7 +70,7 @@ rm -f %{buildroot}%{_datadir}/%{name}/%{name}/%{name}.in
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_hicolordir}/scalable/actions/%{name}-*-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
-%{_datadir}/appdata/%{app_id}.appdata.xml
+%{_appdatadir}/%{app_id}.appdata.xml
 
 %changelog
 * Sun Nov 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.3.1-1
