@@ -4,7 +4,7 @@
 %global         upstream_name savedesktop
 
 Name:           save-desktop
-Version:        0
+Version:        4.2
 Release:        1%{?dist}
 Summary:        Save your desktop configuration
 License:        GPL-3.0-or-later
@@ -72,3 +72,17 @@ rm -f %{buildroot}%{_scalableiconsdir}/%{app_id}.Devel.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 %{_mimepackagesdir}/%{app_id}.Mime.xml
+
+%changelog
+* Thu Dec 17 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.2-1
+- Added support for Phosh DE
+- Added an option for selecting custom files (#550)
+- Improved file or folder selection; from now on it's not necessary to use Flatseal to allow permissions for selected paths
+- Added an option for reseting Save Desktop configuration to default values (#549)
+- Improved selection of Flatpak applications, which can now be selected even if the ~/.var/app directory is empty (#548)
+- Transitioned from .sd.zip to the new .sdar extension. The internal structure remains unchanged, allowing older files to be simply renamed
+- Added an option for opening Save Desktop archives from the file manager
+- Added an option to include or exclude system settings (specifically DConf and .config dirs) from the configuration
+- Fixed saving or importing KDE Plasma configuration by skipping an unreadable files (#563), thanks to @CGIFM
+- Fixed NotADirectoryError when saving the configuration (#555), thanks to @shreyanshj10
+- ... (see upstream for full release notes)
