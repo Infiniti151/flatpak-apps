@@ -1,0 +1,70 @@
+Install application-specific status icons.
+
+Install status icons under an application-specific icon directory instead of the shared hicolor theme, and register the private icon directory with GTK at application startup to prevent icon-name clashes.
+
+---
+diff --git a/data/icons/meson.build b/data/icons/meson.build
+index fe5c942..0d86293 100644
+--- a/data/icons/meson.build
++++ b/data/icons/meson.build
+@@ -14,7 +14,7 @@ install_data(
+ scalable_status_dir = join_paths('hicolor', 'scalable', 'status')
+ install_data(
+   files(join_paths(scalable_status_dir, 'done.svg')),
+-  install_dir: join_paths(get_option('datadir'), 'icons', scalable_status_dir)
++  install_dir: join_paths(get_option('datadir'), meson.project_name(), 'icons', scalable_status_dir)
+ )
+
+ # Symbolic app icon
+diff --git a/src/gui/flatpaks_installer_window.py b/src/gui/flatpaks_installer_window.py
+index ba5b746..199e54f 100644
+--- a/src/gui/flatpaks_installer_window.py
++++ b/src/gui/flatpaks_installer_window.py
+@@ -1,7 +1,7 @@
+ import sys, gi, threading, time, shutil, os, re
+ gi.require_version('Gtk', '4.0')
+ gi.require_version('Adw', '1')
+-from gi.repository import Gtk, Adw, Gio, GLib
++from gi.repository import Gtk, Gdk, Adw, Gio, GLib
+ from savedesktop.globals import *
+
+ class FlatpaksWindow(Adw.ApplicationWindow):
+@@ -273,6 +273,12 @@ class FlatpaksInstallerApp(Adw.Application):
+                          application_id="io.github.vikdevelop.SaveDesktop")
+         self.connect('activate', self.on_activate)
+
++    def do_startup(self):
++        Adw.Application.do_startup(self)
++        # Private icon directory, to avoid clashes in the shared hicolor theme
++        icons = os.path.join(os.environ["SAVEDESKTOP_DIR"], "icons")
++        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(icons)
++
+     # Show the app window
+     def on_activate(self, app):
+         self.win = FlatpaksWindow(application=app)
+diff --git a/src/main.py b/src/main.py
+index f6dbddf..5f23c3f 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -1,7 +1,7 @@
+ import os, sys, gi, subprocess, shutil
+ gi.require_version('Gtk', '4.0')
+ gi.require_version('Adw', '1')
+-from gi.repository import Gtk, Adw, Gio, GLib
++from gi.repository import Gtk, Gdk, Adw, Gio, GLib
+ from savedesktop.gui.window import MainWindow
+ from savedesktop.gui.items_dialog import itemsDialog
+ from savedesktop.gui.reset_dialog import ResetDialog
+@@ -38,6 +38,12 @@ class SaveDesktopApp(Adw.Application):
+         self.create_action('about', self.on_about_action)
+         self.connect('activate', self.on_activate)
+
++    def do_startup(self):
++        Adw.Application.do_startup(self)
++        # Private icon directory, to avoid clashes in the shared hicolor theme
++        icons = os.path.join(os.environ["SAVEDESKTOP_DIR"], "icons")
++        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(icons)
++
+     # Start saving the configuration using Ctrl+S keyboard shortcut
+     def call_saving_config(self, action, param):
+         self.win.select_folder(w="")

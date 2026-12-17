@@ -1,0 +1,123 @@
+Fix configuration import in native (RPM) builds.
+
+- Pass the password and -y to 7z when previewing an archive, and close stdin,
+  so the import no longer hangs on a terminal prompt.
+- Offer Flatpak restore when the flatpak command is available, not only when
+  SaveDesktop itself runs as a Flatpak.
+- Replace hardcoded sandbox paths and commands used by the post-login
+  Flatpak installer.
+
+---
+diff --git a/src/core/de_config.py b/src/core/de_config.py
+index ed99de2..a3cae8e 100644
+--- a/src/core/de_config.py
++++ b/src/core/de_config.py
+@@ -136,5 +136,5 @@ def create_flatpak_autostart():
+     # Without this, cp creates the workspace path as a file when it is missing
+     os.makedirs(f"{CACHE}/workspace", exist_ok=True)
+-    os.system(f"cp /app/share/savedesktop/savedesktop/core/flatpaks_installer.py {CACHE}/workspace")
++    os.system(f"cp {app_prefix}/savedesktop/core/flatpaks_installer.py {CACHE}/workspace")
+
+     # Create a JSON file with the user's preferences for Flatpak apps
+@@ -150,5 +150,5 @@ def create_flatpak_autostart():
+                 "Name=SaveDesktop (Flatpak Apps installer)\n"
+                 "Type=Application\n"
+-                f"Exec=sh -c \"flatpak run io.github.vikdevelop.SaveDesktop --show-flatpaks-installer & python3 -u {CACHE}/workspace/flatpaks_installer.py > {CACHE}/workspace/log.pipe 2>&1\""
++                f"Exec=sh -c \"{run_cmd} --show-flatpaks-installer & python3 -u {CACHE}/workspace/flatpaks_installer.py > {CACHE}/workspace/log.pipe 2>&1\""
+             )
+
+diff --git a/src/core/flatpaks_installer.py b/src/core/flatpaks_installer.py
+index 4919d96..6b07f1a 100644
+--- a/src/core/flatpaks_installer.py
++++ b/src/core/flatpaks_installer.py
+@@ -3,5 +3,5 @@ import os, subprocess, shutil, json, time
+ from pathlib import Path
+
+-CACHE_FLATPAK = f"{Path.home()}/.var/app/io.github.vikdevelop.SaveDesktop/cache/tmp/workspace"
++CACHE_FLATPAK = os.path.dirname(os.path.abspath(__file__))
+
+ # Check Desktop Environment
+diff --git a/src/core/synchronization_setup.py b/src/core/synchronization_setup.py
+index 373e824..85553a3 100644
+--- a/src/core/synchronization_setup.py
++++ b/src/core/synchronization_setup.py
+@@ -111,5 +111,5 @@ def set_up_auto_mount(mount_type):
+
+         synchronization_content = f'#!/usr/bin/bash\n{cmd}\nsleep 60s\n{sync_cmd}\n{periodic_saving_cmd}'
+-        if flatpak:
++        if has_flatpak:
+             synchronization_content += f'\npython3 {CACHE}/workspace/flatpaks_installer.py'
+         with open(f"{DATA}/savedesktop-synchronization.sh", "w") as f:
+diff --git a/src/globals.py b/src/globals.py
+index 83fcc25..c720dd4 100644
+--- a/src/globals.py
++++ b/src/globals.py
+@@ -1,4 +1,4 @@
+ #!/usr/bin/env python3
+-import gi, os, locale
++import gi, os, locale, shutil
+ gi.require_version('Gtk', '4.0')
+ gi.require_version('Adw', '1')
+@@ -48,4 +48,7 @@ sync_cmd = f'{env["run_cmd"]} --periodic-sync'
+ # Detect flags
+ flatpak = (env['type'] == 'flatpak')
++# Whether Flatpak apps can be saved and restored (sandboxed or native)
++has_flatpak = flatpak or shutil.which('flatpak') is not None
++run_cmd = env['run_cmd']
+
+ # Application path
+@@ -95,5 +98,5 @@ environment = ENVIRONMENTS.get(environment_key, None)
+ # Export
+ __all__ = [
+-    'home', 'download_dir', 'flatpak', 'language', 'settings', 'environment_key', 'environment',
++    'home', 'download_dir', 'flatpak', 'has_flatpak', 'run_cmd', 'language', 'settings', 'environment_key', 'environment',
+     'ENVIRONMENTS', 'DATA', 'CACHE', 'app_prefix', 'periodic_saving_cmd', 'sync_cmd'
+ ]
+diff --git a/src/gui/items_dialog.py b/src/gui/items_dialog.py
+index 7599cc8..6d40d6f 100644
+--- a/src/gui/items_dialog.py
++++ b/src/gui/items_dialog.py
+@@ -125,5 +125,5 @@ class itemsDialog(Adw.AlertDialog):
+         self.custom_row.connect('notify::active', self._set_show_custom_button)
+
+-        if flatpak and self.should_show("/installed_flatpaks.sh"):
++        if has_flatpak and self.should_show("/installed_flatpaks.sh"):
+             self.flatpak_row = Adw.ExpanderRow.new()
+             self.flatpak_row.set_title(title=_("Flatpak apps"))
+@@ -136,7 +136,7 @@ class itemsDialog(Adw.AlertDialog):
+             # If it's available only one folder in the dir below, the row will not be displayed
+             path = Path(f"{home}/.var/app")
+-            folders_dict_home = {f.name: str(f) for f in path.iterdir() if f.is_dir()}
++            folders_dict_home = {f.name: str(f) for f in path.iterdir() if f.is_dir()} if path.is_dir() else {}
+
+-            if len(folders_dict_home) > 1 or len(self.flatpaks_list) > 1:
++            if len(folders_dict_home) > 1 or len(self.flatpaks_list or []) > 1:
+                 self.appsButton = Gtk.Button.new_from_icon_name("go-next-symbolic")
+                 self.appsButton.add_css_class("flat")
+@@ -259,5 +259,5 @@ class itemsDialog(Adw.AlertDialog):
+                 if settings["periodic-saving"] != "Never" and os.path.exists(f"{settings['periodic-saving-folder']}/SaveDesktop.json"):
+                     create_savedesktop_json()
+-                if flatpak:
++                if hasattr(self, "list_row"):
+                     settings["save-installed-flatpaks"] = self.list_row.get_active()
+                     settings["save-flatpak-data"] = self.data_row.get_active()
+diff --git a/src/gui/window.py b/src/gui/window.py
+index c17d28d..9d27694 100644
+--- a/src/gui/window.py
++++ b/src/gui/window.py
+@@ -595,6 +595,13 @@ class MainWindow(Adw.ApplicationWindow):
+     def _extract_flatpak_data_archive(self):
+         try:
+-            subprocess.run(["7z", "x", self.archive_name, "Flatpak_Apps/installed_flatpaks.sh", f"-o{CACHE}/workspace"])
+-            subprocess.run(["7z", "x", self.archive_name, "Flatpak_Apps/installed_user_flatpaks.sh", f"-o{CACHE}/workspace"])
++            # Password entered in the UI (empty for unencrypted archives)
++            password = ""
++            if os.path.exists(f"{CACHE}/temp_file"):
++                with open(f"{CACHE}/temp_file") as f:
++                    password = f.read().strip()
++
++            # Send the password on stdin to keep it out of the process list
++            for name in ("installed_flatpaks.sh", "installed_user_flatpaks.sh"):
++                subprocess.run(["7z", "x", "-y", self.archive_name, f"Flatpak_Apps/{name}", f"-o{CACHE}/workspace"], input=f"{password}\n", text=True)
+
+             # Load and extract user Flatpaks

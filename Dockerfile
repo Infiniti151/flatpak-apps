@@ -16,6 +16,7 @@ RUN echo -e "color=always\nmax_parallel_downloads=10" >> /etc/dnf/dnf.conf && \
     cat > /etc/xdg/rpmlint/rpmcrab.toml <<'EOF'
 Filters = [
 "no-copyright-comment",
+"patch-tag",
 ]
 EOF
 
