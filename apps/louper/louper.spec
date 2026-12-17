@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           louper
-Version:        0
+Version:        3.2.0
 Release:        1%{?dist}
 Summary:        Magnify the selected text
 License:        GPL-3.0-or-later
@@ -63,3 +63,8 @@ Other features include:
 %{_hicolordir}/*/apps/%{app_id}.png
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Thu Dec 17 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 3.2.0-1
+- Drop unfocus-to-close feature, update the label text every time when the window gets focused instead
+          to avoid the feature triggered unexpectedly when opening the about dialog.
