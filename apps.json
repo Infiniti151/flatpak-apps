@@ -448,6 +448,13 @@
         "auto-update": true
     },
     {
+        "app_name": "louper",
+        "upstream_repo": "ryonakano/louper",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "lyricade",
         "upstream_repo": "weiteck/lyricade",
         "provider": "github",
