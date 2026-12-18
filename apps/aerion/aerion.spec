@@ -2,7 +2,7 @@
 %global         app_id          io.github.hkdb.Aerion
 
 Name:           aerion
-Version:        0.3.6
+Version:        0.3.7
 Release:        1%{?dist}
 Summary:        Lightweight open-source email client for Linux
 License:        Apache-2.0
@@ -54,6 +54,19 @@ ldd %{buildroot}%{_bindir}/%{name}
 %{_hicolordir}/256x256/apps/%{app_id}.png
 
 %changelog
+* Fri Dec 18 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.3.7-1
+- Hovering a sender or recipient in the message header now shows their email address
+- Added Spanish, Polish and Brazilian Portuguese spell-check dictionaries - [#535](https://github.com/hkdb/aerion/issues/535), [#504](https://github.com/hkdb/aerion/issues/504), [#523](https://github.com/hkdb/aerion/issues/523)
+- Pane borders now flash only on keyboard navigation, not when a pane is clicked
+- Fixed attachment filenames being able to escape the chosen folder on "Save all" - @PineappleEmperor & @satyakommula96 - 1
+- Fixed attachments going missing or duplicating after a sync - [#482](https://github.com/hkdb/aerion/issues/482)
+- Fixed quoted-printable attachments being corrupted on save, open and inline display - [#485](https://github.com/hkdb/aerion/issues/485)
+- Fixed background sync re-fetching empty calendar messages in a loop until the app froze - [#524](https://github.com/hkdb/aerion/issues/524)
+- S/MIME signatures are now validated against system trust roots, and only trusted signer certificates are cached - @PineappleEmperor & @satyakommula96 - 2
+- Accepted server certificates are now trusted only for the account's mail servers, not globally - @PineappleEmperor & @satyakommula96 - 3
+- Fixed SMTP STARTTLS fallback logic - @PineappleEmperor & @satyakommula96 - 4
+- ... (see upstream for full release notes)
+
 * Wed Nov 04 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.3.6-1
 - Added Brazilian Portuguese (pt-BR) translation - @sasnascimento
 - Added Japanse(ja) translation - @theluckystrike
