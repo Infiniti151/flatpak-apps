@@ -441,6 +441,13 @@
         "auto-update": true
     },
     {
+        "app_name": "libellus",
+        "upstream_repo": "qwertzuiopy/Libellus",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "lorem",
         "upstream_repo": "World/design",
         "provider": "gitlab",

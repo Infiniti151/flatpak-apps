@@ -41,25 +41,6 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- libellus dependencies --- \
-    'pkgconfig(gee-0.8)' \
-    'pkgconfig(gio-2.0)' \
-    'pkgconfig(glib-2.0)' \
-    'pkgconfig(gtk4)' \
-    'pkgconfig(libadwaita-1)' \
-    'pkgconfig(libsoup-3.0)' \
-    appstream \
-    blueprint-compiler \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gcc \
-    gettext \
-    gtk-update-icon-cache \
-    meson \
-    valac && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
