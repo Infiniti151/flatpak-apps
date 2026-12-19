@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           libellus
-Version:        0
+Version:        2.0.1
 Release:        1%{?dist}
 Summary:        View DnD information in style
 License:        GPL-3.0-or-later
@@ -65,3 +65,9 @@ Libellus currently supports Classes, Races, Spells, Magic Items, Equipment, and 
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_dbusservicesdir}/%{app_id}.service
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Sat Dec 19 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.0.1-1
+- Update to Gnome SDK version 51.
+- Disable images for now.
+- Fix a bunch of resizing issues on small screens.
