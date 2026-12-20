@@ -392,6 +392,13 @@
         "auto-update": true
     },
     {
+        "app_name": "inspector",
+        "upstream_repo": "Nokse22/inspector",
+        "provider": "github",
+        "instance": "",
+        "auto-update": false
+    },
+    {
         "app_name": "ip-lookup",
         "upstream_repo": "Bytezz/IPLookup-gtk",
         "provider": "github",
