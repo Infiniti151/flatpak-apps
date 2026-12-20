@@ -483,6 +483,13 @@
         "auto-update": true
     },
     {
+        "app_name": "mini-text",
+        "upstream_repo": "Nokse22/mini-text",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "missioncenter",
         "upstream_repo": "mission-center-devs/mission-center",
         "provider": "gitlab",
