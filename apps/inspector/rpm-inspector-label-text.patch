@@ -1,0 +1,52 @@
+Fix Gtk.Label type errors and 0.3.0 version string.
+
+Cast non-string label values via _label_text() in src/window.py to prevent
+TypeError crashes on int/None values, and align the version string for RPM packaging.
+
+---
+diff --git a/src/main.py b/src/main.py
+index c8ec851..effc8dc 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -77,3 +77,3 @@ class CommandTestApplication(Adw.Application):
+                                 website='https://github.com/Nokse22/inspector',
+-                                version='0.2.0',
++                                version='0.3.0',
+                                 copyright='© 2023 Nokse')
+diff --git a/src/window.py b/src/window.py
+index f1a47e0..b03465b 100644
+--- a/src/window.py
++++ b/src/window.py
+@@ -26,2 +26,9 @@ import gi, os, subprocess, threading, time, json, re, fnmatch
+ 
++def _label_text(val) -> str:
++    if val is None:
++        return ""
++    if isinstance(val, (list, tuple)):
++        return ", ".join(_label_text(v) for v in val)
++    return str(val)
++
+ @Gtk.Template(resource_path='/io/github/nokse22/inspector/ui/window.ui')
+@@ -411,3 +418,3 @@ class InspectorWindow(Adw.ApplicationWindow):
+                                     box = Gtk.Box(homogeneous=True, hexpand=True)
+-                                    box.append(Gtk.Label(label=value2, xalign=1, wrap=True, wrap_mode=1, selectable=True, hexpand=True, justify=1))
++                                    box.append(Gtk.Label(label=_label_text(value2), xalign=1, wrap=True, wrap_mode=1, selectable=True, hexpand=True, justify=1))
+                                     row.add_suffix(box)
+@@ -421,5 +428,3 @@ class InspectorWindow(Adw.ApplicationWindow):
+                                 group2.add(expander_row)
+-                                text = ""
+-                                for val in value:
+-                                    text += val + ", "
++                                text = _label_text(value)
+                                 row = Adw.ActionRow(title=text)
+@@ -428,3 +433,3 @@ class InspectorWindow(Adw.ApplicationWindow):
+                         row = Adw.ActionRow(title=key[0].upper() + key[1:] )
+-                        row.add_suffix(Gtk.Label(label=value, xalign=1, wrap=True, wrap_mode=1, selectable=True, hexpand=True, justify=1, css_classes=["dim-label"]))
++                        row.add_suffix(Gtk.Label(label=_label_text(value), xalign=1, wrap=True, wrap_mode=1, selectable=True, hexpand=True, justify=1, css_classes=["dim-label"]))
+                         group2.add(row)
+@@ -526,3 +531,3 @@ class InspectorWindow(Adw.ApplicationWindow):
+                         value2 = "N/A"  # Or any default value if you cannot access a file
+-                    row.add_suffix(Gtk.Label(label=value2, wrap=True, wrap_mode=1, selectable=True, hexpand=True, xalign=1, justify=1))
++                    row.add_suffix(Gtk.Label(label=_label_text(value2), wrap=True, wrap_mode=1, selectable=True, hexpand=True, xalign=1, justify=1))
+                     expander_row.add_row(row)
+

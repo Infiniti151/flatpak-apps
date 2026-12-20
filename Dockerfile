@@ -41,18 +41,6 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- inspector dependencies --- \
-    'pkgconfig(glib-2.0)' \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gettext \
-    gtk-update-icon-cache \
-    libappstream-glib \
-    meson \
-    python3-devel && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
