@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           trivia-quiz
-Version:        0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        Respond to endless questions
 License:        GPL-3.0-or-later
@@ -67,3 +67,7 @@ chmod 0755 %{buildroot}%{_bindir}/%{name}
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Sun Dec 20 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.1-1
+- Updated Spinners to new Libadwaita ones
