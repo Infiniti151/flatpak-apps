@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           mini-text
-Version:        0
+Version:        1.0.0
 Release:        1%{?dist}
 Summary:        Ephemeral scratch pad
 License:        GPL-3.0-or-later
@@ -69,3 +69,11 @@ chmod 0755 %{buildroot}%{_bindir}/%{name}
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_appdatadir}/%{app_id}.appdata.xml
+
+%changelog
+* Sun Dec 20 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.0-1
+- Updated to GNOME 47
+- Enabled Ctrl+Z for delete action
+- Decreased default font size
+- Added Hebrew translation (Yosef Or Boczko)
+- Added Occitan translation (Mejans)
