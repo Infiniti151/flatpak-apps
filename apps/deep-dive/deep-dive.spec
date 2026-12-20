@@ -4,7 +4,7 @@
 %global         tag           v%{version}
 
 Name:           deep-dive
-Version:        1.1.1
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Stay focused with strict limits
 License:        GPL-3.0-or-later
@@ -68,6 +68,18 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Sun Dec 20 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
+- New Features
+- Focus and Break Alerts: Added distinct notification messages and alert sounds when Pomodoro and break sessions finish.
+- Window Memory: Deep Dive now remembers your last window dimensions and maximized state across restarts.
+- What's New Dialog: Added a dedicated release notes view with separated features and bug fixes.
+- Bug Fixes
+- Monotonic Timer Accuracy: Replaced tick counting with monotonic clock tracking to prevent timer and stopwatch drift.
+- Submerge Toast Timing: Adjusted Submerge Mode toast behavior and styling for consistent feedback.
+- About Debug Info: Replaced static debug values with live OS, Python, GTK, and Libadwaita environment details.
+- Donate Link Consistency: Unified the What's New support action with the main menu donate page using desktop portals.
+- Flatpak DND Permissions: Added dconf sandbox permissions for System Do Not Disturb sync and cleaned up duplicate logic.
+
 * Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.1-1
 - Hotfix: Persistent Configuration State
 - Fixed an issue in Flatpak where all user configurations and database settings were wiped upon restarting the app.
