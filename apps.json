@@ -791,6 +791,13 @@
         "auto-update": true
     },
     {
+        "app_name": "trivia-quiz",
+        "upstream_repo": "Nokse22/trivia-quiz",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "valot",
         "upstream_repo": "valot/app/valot",
         "provider": "gitlab",
