@@ -35,6 +35,13 @@
         "auto-update": true
     },
     {
+        "app_name": "blood-pressure",
+        "upstream_repo": "tabos/blood-pressure",
+        "provider": "gitlab",
+        "instance": "gitlab.com",
+        "auto-update": true
+    },
+    {
         "app_name": "bmi",
         "upstream_repo": "philippkosarev/bmi",
         "provider": "github",
