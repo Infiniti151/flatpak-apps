@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           blood-pressure
-Version:        1.1.0
+Version:        0
 Release:        1%{?dist}
 Summary:        Record and analyse your blood pressure
 License:        GPL-3.0-or-later
@@ -52,9 +52,7 @@ Blutdruck ermöglicht die Erfassung von systolischem und diastolischem Blutdruck
 
 %install
 %meson_install
-
 %find_lang %{name}
-%py3_shebang_fix %{buildroot}%{_bindir}/%{name}
 
 %check
 %meson_test
@@ -69,7 +67,3 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_scalableiconsdir}/%{app_id}.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
-
-%changelog
-* Mon Dec 21 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
-- Test
