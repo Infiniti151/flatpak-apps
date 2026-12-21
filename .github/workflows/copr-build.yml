@@ -265,23 +265,12 @@ jobs:
           fi
 
           # Extract unique app names from paths: apps/<app_name>/<app_name>.spec
-          CHANGED_APPS=$(echo "$CHANGED_SPECS" | cut -d'/' -f2 | sort -u)
+          mapfile -t CHANGED_APPS < <(echo "$CHANGED_SPECS" | cut -d'/' -f2 | sort -u)
 
           echo "Found modified spec files in this run:"
-          echo "$CHANGED_APPS"
+          printf '%s\n' "${CHANGED_APPS[@]}"
 
-          while IFS= read -r APP_NAME; do
-            [ -n "$APP_NAME" ] || continue
-            SPEC="apps/${APP_NAME}/${APP_NAME}.spec"
-
-            if [ -f "$SPEC" ]; then
-              VER=$(awk '/^Version:/ {print $2}' "$SPEC")
-              if [ -n "$VER" ] && grep -q "| $APP_NAME " "README.md"; then
-                echo "Updating README row for $APP_NAME -> $VER"
-                sed -i "/| $APP_NAME[^|]*|/ s/| [0-9.]* |/| $VER |/" "README.md"
-              fi
-            fi
-          done <<< "$CHANGED_APPS"
+          python3 scripts/sync_readme_versions.py "${CHANGED_APPS[@]}"
 
       - name: Auto-Commit README Changes
         uses: suzuki-shunsuke/commit-action@5eaa5ecce3ffe93d09a85b946dc5136e3713b1b7 # v1.1.0
