@@ -805,6 +805,13 @@
         "auto-update": true
     },
     {
+        "app_name": "twofun",
+        "upstream_repo": "tabos/twofun",
+        "provider": "gitlab",
+        "instance": "gitlab.com",
+        "auto-update": true
+    },
+    {
         "app_name": "valot",
         "upstream_repo": "valot/app/valot",
         "provider": "gitlab",

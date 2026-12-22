@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    App Registry & Matrix Sync Utility
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+App Registry & Matrix Sync Utility
 
-    Parses an application's RPM spec file (Name, Version, Summary, %global forgeurl, %global app_id)
-    and queries forge APIs (GitHub, GitLab, Codeberg) to locate high-resolution app icons. Updates
-    README.md and apps.json with alphabetically sorted entries while preserving formatting.
+Parses an application's RPM spec file (Name, Version, Summary, %global forgeurl, %global app_id)
+and queries forge APIs (GitHub, GitLab, Codeberg) to locate high-resolution app icons. Updates
+README.md and apps.json with alphabetically sorted entries while preserving formatting.
 
-    Usage:
-        python3 scripts/update_readme_matrix.py [-f|--force] <app_name> [<app_name> ...]
+Usage:
+    python3 scripts/update_readme_matrix.py [-f|--force] <app_name> [<app_name> ...]
 
-    Examples:
-        python3 scripts/update_readme_matrix.py netpeek
-        python3 scripts/update_readme_matrix.py netpeek identity chess-clock
-        python3 scripts/update_readme_matrix.py --force netpeek
-        python3 scripts/update_readme_matrix.py -f netpeek identity chess-clock
+Examples:
+    python3 scripts/update_readme_matrix.py netpeek
+    python3 scripts/update_readme_matrix.py netpeek identity chess-clock
+    python3 scripts/update_readme_matrix.py --force netpeek
+    python3 scripts/update_readme_matrix.py -f netpeek identity chess-clock
 """
+
 import argparse
 import json
 import os
 import re
 import sys
-from urllib.parse import urlparse, quote
+from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 
 CYAN = "\033[36m"
@@ -105,7 +106,7 @@ def parse_spec_file(spec_path):
         raise SpecError(f"Spec file not found at {spec_path}")
 
     metadata = {}
-    with open(spec_path, "r", encoding="utf-8") as f:
+    with open(spec_path, encoding="utf-8") as f:
         for line in f:
             cleaned_line = line.strip()
             if not cleaned_line or cleaned_line.startswith("#"):
@@ -134,7 +135,11 @@ def parse_spec_file(spec_path):
     url = url.replace("%{name}", metadata["NAME"]).replace("%{version}", metadata["VERSION"])
 
     app_id = metadata.get("APP_ID", "")
-    summary = metadata.get("SUMMARY", "").replace("%{name}", metadata["NAME"]).replace("%{version}", metadata["VERSION"])
+    summary = (
+        metadata.get("SUMMARY", "")
+        .replace("%{name}", metadata["NAME"])
+        .replace("%{version}", metadata["VERSION"])
+    )
 
     if not url:
         raise SpecError(f"Could not find a non-empty %global forgeurl or URL field in {spec_path}")
@@ -158,7 +163,9 @@ def fetch_json(api_url):
 
 
 def _fetch_github_platform(host, owner, repo, ref):
-    tree_data = fetch_json(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
+    tree_data = fetch_json(
+        f"https://api.github.com/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1"
+    )
     tree_entries = tree_data.get("tree", []) if tree_data else []
     return "github", ref, tree_entries, host
 
@@ -174,7 +181,9 @@ def _fetch_gitlab_platform(host, owner, repo, ref, project_path=None):
 
 
 def _fetch_codeberg_platform(host, owner, repo, ref):
-    tree_data = fetch_json(f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1")
+    tree_data = fetch_json(
+        f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1"
+    )
     tree_entries = tree_data.get("tree", []) if tree_data else []
     return "codeberg", ref, tree_entries, host
 
@@ -280,7 +289,9 @@ def get_fallback_icon(platform, host, owner, repo, ref, app_name, app_id=""):
     for directory in directories:
         for name in names:
             for ext in ("svg", "png"):
-                candidate = build_raw_url(platform, host, owner, repo, ref, f"{directory}/{name}.{ext}")
+                candidate = build_raw_url(
+                    platform, host, owner, repo, ref, f"{directory}/{name}.{ext}"
+                )
                 if url_exists(candidate):
                     return candidate
     return None
@@ -326,7 +337,9 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     icon_regex = re.compile(pattern, re.IGNORECASE)
 
     target_ref = ref
-    if ref and not _tag_exists(platform, instance_host, owner, repo, ref, project_path=api_project_path):
+    if ref and not _tag_exists(
+        platform, instance_host, owner, repo, ref, project_path=api_project_path
+    ):
         target_ref = _detect_default_branch(
             platform, instance_host, owner, repo, project_path=api_project_path
         )
@@ -390,7 +403,9 @@ def find_app_list_bounds(readme_lines, heading="App List"):
         r"^##\s+(?:[^\w\s]+\s+)?" + re.escape(heading) + r"\s*$",
         re.IGNORECASE,
     )
-    start = next((i for i, line in enumerate(readme_lines) if heading_pattern.match(line.strip())), None)
+    start = next(
+        (i for i, line in enumerate(readme_lines) if heading_pattern.match(line.strip())), None
+    )
     if start is None:
         raise SpecError(f"Could not find a '## {heading}' section in README.md")
 
@@ -401,9 +416,19 @@ def find_app_list_bounds(readme_lines, heading="App List"):
     return start + 1, end
 
 
-def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summary="", platform="github", force=False):
+def update_readme(
+    readme_path,
+    version,
+    url,
+    icon_url,
+    app_name,
+    app_id="",
+    summary="",
+    platform="github",
+    force=False,
+):
     """Step 1: Inserts or replaces a sorted application entry in the README's '## App List' table."""
-    with open(readme_path, "r", encoding="utf-8") as f:
+    with open(readme_path, encoding="utf-8") as f:
         readme_lines = f.readlines()
 
     section_start, section_end = find_app_list_bounds(readme_lines)
@@ -411,22 +436,32 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
     existing_entry_pattern = re.compile(r"^\|\s*" + re.escape(app_name) + r"\s*\|", re.IGNORECASE)
 
     existing_index = next(
-        (i for i in range(section_start, section_end) if existing_entry_pattern.match(readme_lines[i])),
+        (
+            i
+            for i in range(section_start, section_end)
+            if existing_entry_pattern.match(readme_lines[i])
+        ),
         None,
     )
 
-    markdown_entry = build_markdown_entry(app_name, version, url, icon_url, app_id, summary, platform)
+    markdown_entry = build_markdown_entry(
+        app_name, version, url, icon_url, app_id, summary, platform
+    )
 
     if existing_index is not None:
         if not force:
-            print(f"{CYAN}[Step 1/2] Entry for '{app_name}' already exists in README.md. Skipping README update.{RESET}")
+            print(
+                f"{CYAN}[Step 1/2] Entry for '{app_name}' already exists in README.md. Skipping README update.{RESET}"
+            )
             return
 
         readme_lines[existing_index] = markdown_entry
         with open(readme_path, "w", encoding="utf-8") as f:
             f.writelines(readme_lines)
 
-        print(f"{GREEN}[Step 1/2] Successfully updated entry for '{app_name}' (v{version}) in README.md.{RESET}")
+        print(
+            f"{GREEN}[Step 1/2] Successfully updated entry for '{app_name}' (v{version}) in README.md.{RESET}"
+        )
         return
 
     table_separator_pattern = re.compile(r"^\|(\s*:?-+:?\s*\|)+$")
@@ -461,17 +496,21 @@ def update_readme(readme_path, version, url, icon_url, app_name, app_id="", summ
         matrix_rows.sort(key=lambda x: x.split("|")[1].strip().lower())
         final_section_lines.extend(matrix_rows)
 
-    final_readme_lines = readme_lines[:section_start] + final_section_lines + readme_lines[section_end:]
+    final_readme_lines = (
+        readme_lines[:section_start] + final_section_lines + readme_lines[section_end:]
+    )
 
     with open(readme_path, "w", encoding="utf-8") as f:
         f.writelines(final_readme_lines)
 
-    print(f"{GREEN}[Step 1/2] Successfully inserted sorted entry for '{app_name}' (v{version}) into README.md.{RESET}")
+    print(
+        f"{GREEN}[Step 1/2] Successfully inserted sorted entry for '{app_name}' (v{version}) into README.md.{RESET}"
+    )
 
 
 def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force=False):
     """Step 2: Inserts or replaces an apps.json entry, preserving alphabetical order."""
-    with open(apps_json_path, "r", encoding="utf-8") as f:
+    with open(apps_json_path, encoding="utf-8") as f:
         matrix = json.load(f)
 
     existing_index = next(
@@ -480,7 +519,9 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
     )
 
     if existing_index is not None and not force:
-        print(f"{CYAN}[Step 2/2] Matrix entry for '{app_name}' already exists in apps.json. Skipping matrix update.{RESET}")
+        print(
+            f"{CYAN}[Step 2/2] Matrix entry for '{app_name}' already exists in apps.json. Skipping matrix update.{RESET}"
+        )
         return
 
     auto_update = True
@@ -507,7 +548,9 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
         f.write("\n")
 
     action = "updated" if existing_index is not None else "inserted"
-    print(f"{GREEN}[Step 2/2] Successfully {action} sorted entry for '{app_name}' in apps.json.{RESET}")
+    print(
+        f"{GREEN}[Step 2/2] Successfully {action} sorted entry for '{app_name}' in apps.json.{RESET}"
+    )
 
 
 def process_app(root_dir, app_name, force=False):
@@ -524,14 +567,21 @@ def process_app(root_dir, app_name, force=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Update app lists across README and matrix config seamlessly.")
+    parser = argparse.ArgumentParser(
+        description="Update app lists across README and matrix config seamlessly."
+    )
     parser.add_argument(
-        "-f", "--force",
+        "-f",
+        "--force",
         action="store_true",
         help="Overwrite existing entries in README.md and apps.json",
     )
-    parser.add_argument("app_names", nargs="+", metavar="app_name",
-                        help="One or more application directory names (space separated)")
+    parser.add_argument(
+        "app_names",
+        nargs="+",
+        metavar="app_name",
+        help="One or more application directory names (space separated)",
+    )
     args = parser.parse_args()
 
     script_dir = os.path.dirname(os.path.abspath(__file__))

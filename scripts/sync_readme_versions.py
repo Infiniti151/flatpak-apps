@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    README Version & Icon Tag Sync Utility
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+README Version & Icon Tag Sync Utility
 
-    Updates app version columns and version-pinned icon URLs in README.md
-    from RPM spec files for modified apps.
-    Behavior:
-      1. Reads Version: from apps/<app>/<app>.spec for each requested app
-      2. Updates the Version column in the README table row
-      3. Updates the <img> src ref only when it matches the previous version
-         (or v-prefixed version), leaving branch refs like main/master intact
+Updates app version columns and version-pinned icon URLs in README.md
+from RPM spec files for modified apps.
+Behavior:
+  1. Reads Version: from apps/<app>/<app>.spec for each requested app
+  2. Updates the Version column in the README table row
+  3. Updates the <img> src ref only when it matches the previous version
+     (or v-prefixed version), leaving branch refs like main/master intact
 
-    Usage:
-        sync_readme_versions.py [--readme README.md] [--apps-dir apps] <app_name> [app_name ...]
+Usage:
+    sync_readme_versions.py [--readme README.md] [--apps-dir apps] <app_name> [app_name ...]
 """
 
 import argparse
@@ -26,7 +26,7 @@ import sys
 def read_spec_version(spec_path: str) -> str | None:
     if not os.path.isfile(spec_path):
         return None
-    with open(spec_path, "r", encoding="utf-8") as f:
+    with open(spec_path, encoding="utf-8") as f:
         match = re.search(r"^Version:\s*(\S+)", f.read(), re.MULTILINE)
     return match.group(1) if match else None
 
@@ -59,14 +59,12 @@ def update_icon_src(icon_col: str, old_ver: str, new_ver: str, app_name: str) ->
 
     print(f"Updated icon URL for {app_name}: {old_ver} -> {new_ver}")
     return (
-        icon_col[: img_match.start()]
-        + f"{prefix}{new_src}{suffix}"
-        + icon_col[img_match.end() :]
+        icon_col[: img_match.start()] + f"{prefix}{new_src}{suffix}" + icon_col[img_match.end() :]
     )
 
 
 def sync_readme(readme_path: str, apps_dir: str, app_names: list[str]) -> bool:
-    with open(readme_path, "r", encoding="utf-8") as f:
+    with open(readme_path, encoding="utf-8") as f:
         lines = f.readlines()
 
     updated_any = False

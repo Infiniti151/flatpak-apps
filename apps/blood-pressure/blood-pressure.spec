@@ -70,14 +70,9 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 
 %changelog
 * Mon Dec 21 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
-- # Changelog
-- ## [Unreleased]
-- ### Features
 - Add edit measurement option (Jan-Michael Brummer)
 - Add Polish translation (Łukasz Horodecki)
-- ### Bug Fixes
 - Fix compiler warning (Jan-Michael Brummer)
-- ### Other Changes
 - Icon: Fix application red border (Jan-Michael Brummer)
 - Print: Increase spacing between diastolic and pulse (Jan-Michael Brummer)
-- ... (see upstream for full release notes)
+- Review fixes (Jan-Michael Brummer)

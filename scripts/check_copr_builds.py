@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    COPR Build Status Monitor & Telegram Notifier
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+COPR Build Status Monitor & Telegram Notifier
 
-    Monitors COPR build progress across specified chroots, polls all builds
-    together against one shared deadline, converts SVG/PNG app icons, builds
-    formatted monospace status tables, and delivers comprehensive build alerts
-    directly to Telegram.
+Monitors COPR build progress across specified chroots, polls all builds
+together against one shared deadline, converts SVG/PNG app icons, builds
+formatted monospace status tables, and delivers comprehensive build alerts
+directly to Telegram.
 
-    Usage:
-        python3 scripts/check_copr_builds.py <builds_file.txt>
+Usage:
+    python3 scripts/check_copr_builds.py <builds_file.txt>
 """
+
+import base64
 import html
 import io
 import os
@@ -20,7 +22,6 @@ import pathlib
 import re
 import sys
 import time
-import base64
 
 import cairosvg
 import requests
@@ -43,8 +44,8 @@ SUPPORTED = {
 # States after which a build will not change anymore.
 TERMINAL_STATES = {"succeeded", "failed", "canceled", "skipped"}
 
-POLL_INTERVAL = 180      # 3 min between polling rounds
-MAX_WAIT = 30 * 60       # 30 min shared deadline for ALL builds
+POLL_INTERVAL = 180  # 3 min between polling rounds
+MAX_WAIT = 30 * 60  # 30 min shared deadline for ALL builds
 
 
 def get_json(url, tries=3):
@@ -68,9 +69,7 @@ def get_build(build_id):
 
 def get_chroot_state(build_id, chroot):
     try:
-        data = get_json(
-            f"{COPR_API}/build-chroot?build_id={build_id}&chrootname={chroot}"
-        )
+        data = get_json(f"{COPR_API}/build-chroot?build_id={build_id}&chrootname={chroot}")
         return data.get("state", "unknown")
     except Exception:
         return "unknown"
@@ -155,6 +154,7 @@ def build_table(states):
     table_str = "\n".join(rows)
     return f"\n<pre>{html.escape(table_str)}</pre>"
 
+
 def format_changelog(changelog, max_chars=750):
     if not changelog:
         return ""
@@ -176,6 +176,7 @@ def format_changelog(changelog, max_chars=750):
         text = f"{text}\n…" if text else "…"
 
     return f"\n<b>Changelog:</b>\n<pre>{html.escape(text)}</pre>"
+
 
 def notify(token, chat_id, readme, build, overall, states):
     app = build["app"]
@@ -214,10 +215,12 @@ def notify(token, chat_id, readme, build, overall, states):
     if status == "❌":
         lines.append(build_table(states))
 
-    lines.extend([
-        f"<b>Build ID:</b> <code>{html.escape(build_id)}</code>",
-        f'<a href="{url}">View Build on Copr</a>',
-    ])
+    lines.extend(
+        [
+            f"<b>Build ID:</b> <code>{html.escape(build_id)}</code>",
+            f'<a href="{url}">View Build on Copr</a>',
+        ]
+    )
 
     message = "\n".join(lines)
     icon_url = get_icon_url(readme, app)
@@ -229,8 +232,7 @@ def notify(token, chat_id, readme, build, overall, states):
             return
         except Exception as e:
             print(
-                f"Warning: Failed to send icon photo for {app} ({e}), "
-                "falling back to text.",
+                f"Warning: Failed to send icon photo for {app} ({e}), falling back to text.",
                 file=sys.stderr,
             )
 
@@ -261,13 +263,15 @@ def parse_builds(path):
             except Exception as e:
                 print(f"Warning: failed to decode changelog for {app}: {e}", file=sys.stderr)
 
-        builds.append({
-            "app": app,
-            "old_ver": old_ver,
-            "new_ver": new_ver,
-            "build_id": build_id,
-            "changelog": changelog,
-        })
+        builds.append(
+            {
+                "app": app,
+                "old_ver": old_ver,
+                "new_ver": new_ver,
+                "build_id": build_id,
+                "changelog": changelog,
+            }
+        )
     return builds
 
 
@@ -292,7 +296,7 @@ def monitor(token, chat_id, readme, builds):
     deadline = time.monotonic() + MAX_WAIT
 
     while pending:
-        for build_id in list(pending): # NOSONAR “copy needed: dict is modified in loop"
+        for build_id in list(pending):  # NOSONAR “copy needed: dict is modified in loop"
             try:
                 overall = get_build(build_id).get("state", "unknown")
             except Exception as e:

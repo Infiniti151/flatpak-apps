@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    AppStream Version & Changelog Scraper Utility
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+AppStream Version & Changelog Scraper Utility
 
-    Extracts release version or changelogs for RPM spec file automation.
-    Priority order:
-      1. AppStream Metainfo XML (.metainfo.xml / .appdata.xml); for changelogs it is
-         read at the exact tag passed in, for versions from main/master
-      2. Flathub API (for version resolution) / Forge Release API (for changelogs)
-      3. Default fallback string ("- Update to <version>")
+Extracts release version or changelogs for RPM spec file automation.
+Priority order:
+  1. AppStream Metainfo XML (.metainfo.xml / .appdata.xml); for changelogs it is
+     read at the exact tag passed in, for versions from main/master
+  2. Flathub API (for version resolution) / Forge Release API (for changelogs)
+  3. Default fallback string ("- Update to <version>")
 
-    Usage:
-        changelog_scraper.py get-version <provider> <instance> <repo> <app_id>
-        changelog_scraper.py get-changelog <provider> <instance> <repo> <app_id> <version>
-        changelog_scraper.py <provider> <instance> <repo> <app_id> <version> (Legacy fallback)
+Usage:
+    changelog_scraper.py get-version <provider> <instance> <repo> <app_id>
+    changelog_scraper.py get-changelog <provider> <instance> <repo> <app_id> <version>
+    changelog_scraper.py <provider> <instance> <repo> <app_id> <version> (Legacy fallback)
 """
-import os
-import sys
-import re
-import json
-import subprocess
-import tempfile
-import urllib.request
-import urllib.parse
-import xml.etree.ElementTree as ET
+
 import concurrent.futures
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 
 USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
@@ -50,17 +51,85 @@ METAINFO_EXTS = [
 
 METAINFO_DIRS = ["", "assets/", "data/", "data/metainfo/", "data/appdata/"]
 
+SECTION_HEADERS = {
+    "changelog",
+    "release notes",
+    "what's changed",
+    "whats changed",
+    "unreleased",
+    "new features",
+    "features",
+    "feature",
+    "ux improvements",
+    "improvements",
+    "bug fixes",
+    "bug fix",
+    "fixes",
+    "fix",
+    "other changes",
+    "changes",
+    "miscellaneous",
+    "misc",
+}
+
+HTML_TAG_RE = re.compile(r"<[^>\r\n]*>")
+
+
 def fetch_url(url, timeout=1.5):
     headers = {"User-Agent": USER_AGENT}
     token = os.environ.get("GITHUB_TOKEN")
     if token and urllib.parse.urlparse(url).hostname == "api.github.com":
-        headers['Authorization'] = f"Bearer {token}"
+        headers["Authorization"] = f"Bearer {token}"
     try:
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=timeout) as response:
-            return response.read().decode('utf-8')
+            return response.read().decode("utf-8")
     except Exception:
         return None
+
+
+def _is_colon_label(text: str) -> bool:
+    s = text.strip()
+    if not s.endswith(":"):
+        return False
+    # Treat short intro/section labels like "Bigger release:" or "Changes:" as headers
+    words = s[:-1].split()
+    return 1 <= len(words) <= 4 and len(s) <= 40
+
+
+def _is_markdown_heading(text: str) -> tuple[bool, str]:
+    s = text.strip()
+    i = 0
+    while i < len(s) and i < 6 and s[i] == "#":
+        i += 1
+    if i > 0 and (i == len(s) or s[i].isspace()):
+        return True, s[i:].strip()
+    return False, s
+
+
+def _is_section_header(text: str) -> bool:
+    s = text.strip()
+    if s.endswith(":"):
+        s = s[:-1].strip()
+    # Strip optional leading ATX '#' markers without regex
+    i = 0
+    while i < len(s) and i < 6 and s[i] == "#":
+        i += 1
+    if i > 0 and (i == len(s) or s[i].isspace()):
+        s = s[i:].strip()
+    if s.startswith("[") and s.endswith("]"):
+        s = s[1:-1].strip()
+    return s.lower() in SECTION_HEADERS
+
+
+def _is_previous_release_heading(text: str, target_ver: str) -> bool:
+    s = text.strip()
+    if s.startswith("["):
+        inner = s[1:].split("]", 1)[0].strip().lstrip("vV")
+        clean_target = target_ver.lstrip("vV")
+        return bool(inner) and inner != clean_target and "unreleased" not in inner.lower()
+    return False
+
 
 def parse_appstream_changelog(xml_content, target_ver):
     try:
@@ -69,16 +138,47 @@ def parse_appstream_changelog(xml_content, target_ver):
             ver = release.get("version", "").strip()
             if ver == target_ver or ver == f"v{target_ver}":
                 items = []
+                skip_section = False
+
                 for elem in release.iter():
-                    if elem.tag in ("p", "li"):
-                        text = "".join(elem.itertext()).strip()
-                        if text:
-                            items.append(f"- {text}")
+                    if elem.tag not in ("p", "li"):
+                        continue
+                    text = "".join(elem.itertext()).strip()
+                    if not text:
+                        continue
+
+                    if elem.tag == "p":
+                        is_heading, title = _is_markdown_heading(text)
+                        title_lower = title.lower()
+
+                        if _is_previous_release_heading(title, target_ver) and items:
+                            break
+
+                        if "unreleased" in title_lower:
+                            skip_section = True
+                            continue
+
+                        if is_heading:
+                            skip_section = False
+                            continue
+
+                        if _is_section_header(text):
+                            continue
+
+                        if _is_colon_label(text):
+                            continue
+
+                        skip_section = False
+                        items.append(f"- {text}")
+                    elif elem.tag == "li" and not skip_section:
+                        items.append(f"- {text}")
+
                 if items:
                     return "\n".join(items)
     except Exception:
         pass
     return None
+
 
 def parse_appstream_version(xml_content):
     try:
@@ -92,10 +192,12 @@ def parse_appstream_version(xml_content):
         pass
     return None
 
+
 def find_metainfo_paths_in_git(files):
     # Prioritize paths matching candidate_paths order first, then any other matching file
     matched = [p for p in files if METAINFO_PATTERN.search(p)]
     return sorted(matched, key=lambda p: (0 if "/" not in p or p.startswith("data/") else 1, p))
+
 
 def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=None):
     if not app_id:
@@ -103,15 +205,29 @@ def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=N
     host = {"github": "github.com", "codeberg": "codeberg.org"}.get(provider, instance)
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     with tempfile.TemporaryDirectory() as tmp:
+
         def git(*args):
-            return subprocess.run(["git", "-C", tmp, *args], capture_output=True,
-                                  text=True, timeout=60, env=env)
+            return subprocess.run(
+                ["git", "-C", tmp, *args], capture_output=True, text=True, timeout=60, env=env
+            )
+
         try:
             clone = subprocess.run(
-                ["git", "clone", "--depth", "1", "--filter=blob:none", "--no-checkout",
-                 *(["--branch", ref] if ref else []),
-                 f"https://{host}/{repo}.git", tmp],
-                capture_output=True, timeout=60, env=env)
+                [
+                    "git",
+                    "clone",
+                    "--depth",
+                    "1",
+                    "--filter=blob:none",
+                    "--no-checkout",
+                    *(["--branch", ref] if ref else []),
+                    f"https://{host}/{repo}.git",
+                    tmp,
+                ],
+                capture_output=True,
+                timeout=60,
+                env=env,
+            )
             if clone.returncode != 0:
                 return None
             ls = git("ls-tree", "-r", "--name-only", "HEAD")
@@ -131,6 +247,7 @@ def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=N
             pass
     return None
 
+
 def fetch_and_parse(url, mode, target_ver=None):
     content = fetch_url(url)
     if content:
@@ -139,6 +256,7 @@ def fetch_and_parse(url, mode, target_ver=None):
         elif mode == "get-version":
             return parse_appstream_version(content)
     return None
+
 
 def candidate_paths(app_id, repo=""):
     app_short = app_id.split(".")[-1] if app_id else ""
@@ -179,8 +297,9 @@ def raw_url(provider, instance, repo, ref, path, ref_type="branch"):
     return None
 
 
-def generate_candidate_urls(provider, instance, repo, app_id,
-                            refs=("main", "master"), ref_type="branch"):
+def generate_candidate_urls(
+    provider, instance, repo, app_id, refs=("main", "master"), ref_type="branch"
+):
     """Build raw-file URLs for every candidate metainfo path.
 
     refs:     git refs to try (branches by default, or an exact tag)
@@ -191,9 +310,7 @@ def generate_candidate_urls(provider, instance, repo, app_id,
 
     paths = candidate_paths(app_id, repo)
     return [
-        raw_url(provider, instance, repo, ref, path, ref_type)
-        for ref in refs
-        for path in paths
+        raw_url(provider, instance, repo, ref, path, ref_type) for ref in refs for path in paths
     ]
 
 
@@ -240,22 +357,105 @@ def fetch_first_valid_match(urls, mode, target_ver=None, workers=16):
         executor.shutdown(wait=False, cancel_futures=True)
     return None
 
+
+def _strip_html_tags(text: str) -> str:
+    """Remove HTML tags in O(n) without regex backtracking."""
+    if "<" not in text:
+        return text
+
+    out: list[str] = []
+    i = 0
+    n = len(text)
+
+    while i < n:
+        lt = text.find("<", i)
+        if lt == -1:
+            out.append(text[i:])
+            break
+
+        out.append(text[i:lt])
+        gt = text.find(">", lt + 1)
+        if gt == -1:
+            out.append(text[lt:])
+            break
+
+        i = gt + 1
+
+    return "".join(out)
+
+
+def _normalize_release_notes(body: str) -> str | None:
+    items = []
+    in_unreleased = False
+    current_section = None
+
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        # Skip horizontal rules / HTML comments
+        if re.fullmatch(r"[-*_]{3,}", line) or line.startswith("<!--"):
+            continue
+
+        # Handle Markdown headings
+        heading_match = re.match(r"^(#{1,6})\s+(.*)$", line)
+        if heading_match:
+            title = _strip_html_tags(heading_match.group(2)).strip()
+            title_lower = title.lower()
+            if "unreleased" in title_lower:
+                in_unreleased = True
+                current_section = None
+                continue
+            in_unreleased = False
+            if title_lower in {"changelog", "release notes", "what's changed"}:
+                current_section = None
+                continue
+            current_section = title.strip("[]")
+            continue
+
+        if in_unreleased:
+            continue
+
+        # Strip HTML tags and common Markdown list markers
+        cleaned = re.sub(r"<[^>]*>", "", line)
+        cleaned = re.sub(r"^\s*[-*•+]\s+", "", cleaned).strip()
+        if not cleaned:
+            continue
+
+        # Optional: keep section context on the first item or prefix lightly
+        if current_section and current_section.lower() not in {"changes", "other changes"}:
+            items.append(f"- {current_section}: {cleaned}")
+            current_section = None
+        else:
+            items.append(f"- {cleaned}")
+
+    return "\n".join(items) if items else None
+
+
 def get_api_changelog(provider, instance, repo, target_ver):
-    encoded_repo = urllib.parse.quote(repo, safe='')
+    encoded_repo = urllib.parse.quote(repo, safe="")
 
     api_config = {
         "github": (
             f"https://api.github.com/repos/{repo}/releases/latest",
-            lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", ""))
+            lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", "")),
         ),
         "gitlab": (
             f"https://{instance}/api/v4/projects/{encoded_repo}/releases",
-            lambda data: (data[0].get("tag_name", "") or data[0].get("name", ""), data[0].get("description", "")) if isinstance(data, list) and data else ("", "")
+            lambda data: (
+                (
+                    data[0].get("tag_name", "") or data[0].get("name", ""),
+                    data[0].get("description", ""),
+                )
+                if isinstance(data, list) and data
+                else ("", "")
+            ),
         ),
         "codeberg": (
             f"https://codeberg.org/api/v1/repos/{repo}/releases/latest",
-            lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", ""))
-        )
+            lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", "")),
+        ),
     }
 
     if provider not in api_config:
@@ -273,16 +473,14 @@ def get_api_changelog(provider, instance, repo, target_ver):
             return None
 
         # Confirm the forge's latest release tag corresponds to the requested version
-        clean_tag = re.sub(r'^[vV]\.?', '', tag_name).strip()
+        clean_tag = re.sub(r"^[vV]\.?", "", tag_name).strip()
         if clean_tag != target_ver:
             return None
 
-        clean_text = re.sub(r'<[^>]*>', '', body)
-        clean_text = re.sub(r'^#*\s+', '', clean_text, flags=re.MULTILINE)
-        lines = [re.sub(r'^\s*[-*•]\s*', '', l).strip() for l in clean_text.splitlines() if l.strip()]
-        return "\n".join([f"- {l}" for l in lines]) if lines else None
+        return _normalize_release_notes(body)
     except Exception:
         return None
+
 
 def main():
     if len(sys.argv) < 2:
@@ -329,24 +527,40 @@ def main():
         if first_arg == "get-changelog":
             if len(sys.argv) < 7:
                 sys.exit(0)
-            provider, instance, repo, app_id, raw_ver = sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6]
+            provider, instance, repo, app_id, raw_ver = (
+                sys.argv[2],
+                sys.argv[3],
+                sys.argv[4],
+                sys.argv[5],
+                sys.argv[6],
+            )
         else:
             # Legacy command interface support
-            provider, instance, repo, app_id, raw_ver = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+            provider, instance, repo, app_id, raw_ver = (
+                sys.argv[1],
+                sys.argv[2],
+                sys.argv[3],
+                sys.argv[4],
+                sys.argv[5],
+            )
 
-        clean_ver = re.sub(r'^[vV]\.?', '', raw_ver)
+        clean_ver = re.sub(r"^[vV]\.?", "", raw_ver)
 
         git_only = instance in GIT_ONLY_HOSTS
 
         changelog = None
         if git_only:
-            changelog = fetch_via_git(provider, instance, repo, app_id, "get-changelog", clean_ver, ref=raw_ver)
+            changelog = fetch_via_git(
+                provider, instance, repo, app_id, "get-changelog", clean_ver, ref=raw_ver
+            )
         else:
-            changelog = fetch_via_tree(provider, instance, repo, "get-changelog",
-                                       raw_ver, "tag", clean_ver)
+            changelog = fetch_via_tree(
+                provider, instance, repo, "get-changelog", raw_ver, "tag", clean_ver
+            )
             if not changelog:
-                urls = generate_candidate_urls(provider, instance, repo, app_id,
-                                               refs=(raw_ver,), ref_type="tag")
+                urls = generate_candidate_urls(
+                    provider, instance, repo, app_id, refs=(raw_ver,), ref_type="tag"
+                )
                 changelog = fetch_first_valid_match(urls, "get-changelog", clean_ver)
             if not changelog:
                 changelog = get_api_changelog(provider, instance, repo, clean_ver)
@@ -359,6 +573,7 @@ def main():
 
         print(changelog)
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()
