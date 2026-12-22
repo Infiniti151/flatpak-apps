@@ -679,6 +679,13 @@
         "auto-update": true
     },
     {
+        "app_name": "retro",
+        "upstream_repo": "sonnyp/Retro",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "rustdiff",
         "upstream_repo": "jereok91/rustdiff",
         "provider": "github",
