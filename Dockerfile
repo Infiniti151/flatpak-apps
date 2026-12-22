@@ -41,6 +41,19 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
+RUN dnf install -y \
+    # --- retro dependencies --- \
+    'pkgconfig(glib-2.0)' \
+    'pkgconfig(gtk4)' \
+    'pkgconfig(gtksourceview-5)' \
+    'pkgconfig(libadwaita-1)' \
+    appstream \
+    blueprint-compiler \
+    desktop-file-utils \
+    git-core \
+    gjs && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
