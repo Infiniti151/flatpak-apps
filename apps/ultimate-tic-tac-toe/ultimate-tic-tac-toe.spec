@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           ultimate-tic-tac-toe
-Version:        0
+Version:        1.1.0
 Release:        1%{?dist}
 Summary:        (Tic Tac Toe)²
 License:        GPL-3.0-or-later
@@ -63,3 +63,7 @@ Play with your friends or against the algorithm. You can read the rules in the g
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Tue Dec 22 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
+- Update GNOME runtime
