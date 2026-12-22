@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           twofun
-Version:        0
+Version:        0.5.1
 Release:        1%{?dist}
 Summary:        Touch based reaction game for two players
 License:        GPL-3.0
@@ -60,3 +60,7 @@ sed -i -E "s/(args:[[:space:]]*\[)'validate'(,[[:space:]]*appstream_file\])/\1'v
 %{_scalableiconsdir}/%{app_id}.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Tue Dec 22 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.5.1-1
+- Update to 0.5.1
