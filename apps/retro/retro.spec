@@ -3,7 +3,7 @@
 %global         tag        v%{version}
 
 Name:           retro
-Version:        0
+Version:        2.2
 Release:        1%{?dist}
 Summary:        Customizable clock widget
 License:        GPL-3.0-only AND ISC AND OFL-1.1
@@ -85,3 +85,7 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_gschemasdir}
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
 %{_fontsdir}/%{name}-dseg/
+
+%changelog
+* Tue Dec 22 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 2.2-1
+- Use GNOME Platform 49
