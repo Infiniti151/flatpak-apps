@@ -812,6 +812,13 @@
         "auto-update": true
     },
     {
+        "app_name": "ultimate-tic-tac-toe",
+        "upstream_repo": "Nokse22/ultimate-tic-tac-toe",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "valot",
         "upstream_repo": "valot/app/valot",
         "provider": "gitlab",
