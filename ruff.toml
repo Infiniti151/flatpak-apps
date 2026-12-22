@@ -1,0 +1,15 @@
+target-version = "py314"
+line-length = 100
+exclude = [".git", "__pycache__", "build", "redhat-linux-build"]
+
+[lint]
+select = [
+    "E",  # pycodestyle errors
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "UP", # pyupgrade
+]
+
+[lint.isort]
+known-first-party = ["scripts"]

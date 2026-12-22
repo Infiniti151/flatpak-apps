@@ -206,10 +206,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         spec_path.write_text(updated, encoding="utf-8")
-        print(
-            f"{palette.ok('RESET')} {palette.bold(app_name)}: "
-            f"{', '.join(details)} ({spec_path})"
-        )
+        print(f"{palette.ok('RESET')} {palette.bold(app_name)}: {', '.join(details)} ({spec_path})")
 
     return 1 if failures else 0
 

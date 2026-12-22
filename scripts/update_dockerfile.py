@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    Dockerfile Dependency Sync & Reset Utility
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+Dockerfile Dependency Sync & Reset Utility
 
-    Parses 'BuildRequires' lines from an app's RPM spec file and injects
-    them into the root 'Dockerfile' dnf installation block. Also supports
-    resetting the Dockerfile back to base foundation packages.
+Parses 'BuildRequires' lines from an app's RPM spec file and injects
+them into the root 'Dockerfile' dnf installation block. Also supports
+resetting the Dockerfile back to base foundation packages.
 
-    Usage:
-        python3 scripts/update_dockerfile.py <app_name>
-        python3 scripts/update_dockerfile.py -r
+Usage:
+    python3 scripts/update_dockerfile.py <app_name>
+    python3 scripts/update_dockerfile.py -r
 
-    Examples:
-        python3 scripts/update_dockerfile.py netpeek
-        python3 scripts/update_dockerfile.py --reset
+Examples:
+    python3 scripts/update_dockerfile.py netpeek
+    python3 scripts/update_dockerfile.py --reset
 """
+
+import argparse
+import os
 import re
 import sys
-import os
-import argparse
 
 CYAN = "\033[36m"
 GREEN = "\033[32m"
@@ -28,15 +29,19 @@ RED = "\033[31m"
 RESET = "\033[0m"
 
 PROTECTED_DEPS = {
-    'dnf-plugins-core', 'rpm-build', 'rpmdevtools', 'rpmcrab',
-    'npm', 'sccache', 'ccache', 'glibc-langpack-en', 'desktop-rpm-macros'
+    "dnf-plugins-core",
+    "rpm-build",
+    "rpmdevtools",
+    "rpmcrab",
+    "npm",
+    "sccache",
+    "ccache",
+    "glibc-langpack-en",
+    "desktop-rpm-macros",
 }
 
 LINE_JOINER = " \\\n    "
-BLOCK_PATTERN = re.compile(
-    r'(# --- APP_DEPS_START ---\n)(.*?)(# --- APP_DEPS_END ---)',
-    re.DOTALL
-)
+BLOCK_PATTERN = re.compile(r"(# --- APP_DEPS_START ---\n)(.*?)(# --- APP_DEPS_END ---)", re.DOTALL)
 
 
 def extract_spec_dependencies(spec_path):
@@ -45,15 +50,15 @@ def extract_spec_dependencies(spec_path):
         sys.exit(1)
 
     app_deps = set()
-    with open(spec_path, 'r') as f:
+    with open(spec_path) as f:
         for line in f:
-            match = re.match(r'^\s*BuildRequires:\s+(.+)', line, re.IGNORECASE)
+            match = re.match(r"^\s*BuildRequires:\s+(.+)", line, re.IGNORECASE)
             if match:
-                dep = match.group(1).split('>=')[0].split('>')[0].split('=')[0].strip()
-                if '(' in dep:
+                dep = match.group(1).split(">=")[0].split(">")[0].split("=")[0].strip()
+                if "(" in dep:
                     dep = f"'{dep}'"
 
-                if dep not in PROTECTED_DEPS and dep != 'nodejs':
+                if dep not in PROTECTED_DEPS and dep != "nodejs":
                     app_deps.add(dep)
     return app_deps
 
@@ -90,7 +95,7 @@ def update_dockerfile(app_name, reset_mode=False):
         print(f"{RED}Error: {dockerfile_path} not found.{RESET}")
         sys.exit(1)
 
-    with open(dockerfile_path, 'r') as f:
+    with open(dockerfile_path) as f:
         content = f.read()
 
     if not BLOCK_PATTERN.search(content):
@@ -101,7 +106,7 @@ def update_dockerfile(app_name, reset_mode=False):
     layer3_body = generate_layer3_block(app_deps, app_name, reset_mode)
     new_content = BLOCK_PATTERN.sub(rf"\g<1>{layer3_body}\g<3>", content, count=1)
 
-    with open(dockerfile_path, 'w') as f:
+    with open(dockerfile_path, "w") as f:
         f.write(new_content)
 
     if reset_mode:
@@ -109,16 +114,21 @@ def update_dockerfile(app_name, reset_mode=False):
     else:
         print(f"{GREEN}✅ Success! Dockerfile synced for {app_name}.{RESET}")
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Sync or reset app dependencies in Layer 3 of the Dockerfile."
     )
     parser.add_argument("app_name", nargs="?", help="The name of the application to sync.")
-    parser.add_argument("-r", "--reset", action="store_true", help="Remove everything inside the APP_DEPS block.")
+    parser.add_argument(
+        "-r", "--reset", action="store_true", help="Remove everything inside the APP_DEPS block."
+    )
 
     args = parser.parse_args()
 
     if not args.reset and not args.app_name:
-        parser.error(f"{RED}The following arguments are required: app_name (unless using -r/--reset){RESET}")
+        parser.error(
+            f"{RED}The following arguments are required: app_name (unless using -r/--reset){RESET}"
+        )
 
     update_dockerfile(args.app_name, reset_mode=args.reset)

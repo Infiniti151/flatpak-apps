@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """
-    SPDX-FileCopyrightText: 2026 Infiniti151
-    SPDX-License-Identifier: GPL-3.0-or-later
-    ---
-    External Source Scraper & Spec Updater Utility
+SPDX-FileCopyrightText: 2026 Infiniti151
+SPDX-License-Identifier: GPL-3.0-or-later
+---
+External Source Scraper & Spec Updater Utility
 
-    Fetches external dependency source URLs from JSON or YAML manifests and
-    updates RPM spec SourceX lines and backing %global version macros:
-      - Short /packages/... URLs with a %{macro}: updates %global <macro> only
-      - Hash-sharded /packages/... URLs: replaces SourceX and syncs embedded %global macros
-      - Binary-to-source cases (.whl manifest with .tar.gz spec): resolves sdist via PyPI JSON
-        while preserving %{macro} placeholders when present
-      - Multi-arch manifests: prefers x86_64 entries
+Fetches external dependency source URLs from JSON or YAML manifests and
+updates RPM spec SourceX lines and backing %global version macros:
+  - Short /packages/... URLs with a %{macro}: updates %global <macro> only
+  - Hash-sharded /packages/... URLs: replaces SourceX and syncs embedded %global macros
+  - Binary-to-source cases (.whl manifest with .tar.gz spec): resolves sdist via PyPI JSON
+    while preserving %{macro} placeholders when present
+  - Multi-arch manifests: prefers x86_64 entries
 
-    Usage:
-        source_scraper.py <provider> <instance> <repo> <version> <spec_path> <file_path> <keyword1> [keyword2 ...]
+Usage:
+    source_scraper.py <provider> <instance> <repo> <version> <spec_path> <file_path> <keyword1> [keyword2 ...]
 """
+
 import json
 import re
 import sys
 import urllib.request
+
 import yaml
 
 # ANSI Color Codes
@@ -32,6 +34,7 @@ RESET = "\033[0m"
 USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
 TARBALL_EXT = ".tar.gz"
+
 
 def fetch_url(url):
     try:
@@ -163,6 +166,7 @@ def detect_short_url_macro(spec_content, current_url):
 
     return None
 
+
 def extract_package_version_from_manifest(data, keyword):
     """Find the first matching entry's version for keyword (wheel, archive, or explicit field)."""
     url = search_data_for_url(data, keyword)
@@ -183,6 +187,7 @@ def fetch_pypi_sdist_url(package_name, version):
         if item.get("packagetype") == "sdist" and item.get("filename", "").endswith("TARBALL_EXT"):
             return item.get("url")
     return None
+
 
 def _extract_embedded_macro(url):
     match = re.search(r"%\{(\w+)\}", url)
@@ -209,7 +214,7 @@ def _update_global_macro(spec_content, macro_name, new_ver):
 def process_spec_sources(spec_path, manifest_data, file_path, keywords):
     """Update spec SourceX lines and/or backing %global version macros."""
     try:
-        with open(spec_path, "r", encoding="utf-8") as f:
+        with open(spec_path, encoding="utf-8") as f:
             spec_content = f.read()
     except Exception as e:
         print(f"::error::==> [ERROR] Failed to read spec file {spec_path}: {e}")
@@ -242,9 +247,7 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
         manifest_ver = extract_version_from_url(manifest_url)
         wants_tarball = current_url.endswith("TARBALL_EXT") and manifest_url.endswith(".whl")
         resolved_sdist = (
-            fetch_pypi_sdist_url(keyword, manifest_ver)
-            if wants_tarball and manifest_ver
-            else None
+            fetch_pypi_sdist_url(keyword, manifest_ver) if wants_tarball and manifest_ver else None
         )
 
         if wants_tarball and not resolved_sdist:
