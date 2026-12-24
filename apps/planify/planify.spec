@@ -3,7 +3,7 @@
 %global         tag                 v%{version}
 
 Name:           planify
-Version:        4.21.3
+Version:        4.22.0
 Release:        1%{?dist}
 Summary:        Forget about forgetting things
 License:        GPL-3.0-or-later
@@ -143,6 +143,19 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_datadir}/vala/vapi/%{name}.*
 
 %changelog
+* Thu Dec 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.22.0-1
+- Planify 4.22.0 lets you open views in their own windows, adds many keyboard shortcuts, redesigns the sidebar filters, the preferences and the change history, and syncs deadlines with CalDAV and Nextcloud.
+- Merry Christmas and happy holidays to everyone who uses and supports Planify! 🎄
+- Today, Scheduled, filters, labels and projects can be opened in their own window. Ctrl+W closes them.
+- New keyboard shortcuts: Ctrl+A selects all tasks in a project, Shift+click selects a range, Ctrl+Z undoes deleting a task, Alt+Up and Alt+Down move the focused task, and the arrow keys move between tasks.
+- Moving a task lets you pick a section of the destination project, also with several tasks selected.
+- Projects, labels and sections can use any custom color, except on Todoist.
+- Deadlines on CalDAV and Nextcloud tasks now sync with the server.
+- Tasks added or edited with planify-cli are sent to the server and show up in the open window right away.
+- Quick Add removes a detected date from the task title, so "Buy milk tomorrow" becomes "Buy milk", and now recognizes weekdays such as "next monday at 3pm".
+- New "Remove Unused Labels" action in the Labels view.
+- ... (see upstream for full release notes)
+
 * Tue Dec 08 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.21.3-1
 - Planify 4.21.3 fixes data loss when restoring a backup, a crash after deleting all data, and reminders that didn't show up after the computer woke up.
 - New Features:
