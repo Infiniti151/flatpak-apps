@@ -4,7 +4,7 @@
 %global         tag           v%{version}
 
 Name:           deep-dive
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?dist}
 Summary:        Stay focused with strict limits
 License:        GPL-3.0-or-later
@@ -68,6 +68,11 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.1-1
+- Release History View: Added a Previous Releases section in the What's New window and full version history in About.
+- Built-in Alert Sounds: Added bundled notification chimes with GStreamer playback fallback when GSound is unavailable.
+- Flatpak Startup Crash: Fixed a crash on launch caused by requiring GSound when the GNOME 50 runtime does not provide it.
+
 * Sun Dec 20 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
 - New Features
 - Focus and Break Alerts: Added distinct notification messages and alert sounds when Pomodoro and break sessions finish.
