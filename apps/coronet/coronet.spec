@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           coronet
-Version:        0.9.1
+Version:        0.9.2
 Release:        1%{?dist}
 Summary:        Place crowns in a logic puzzle
 License:        GPL-3 AND Apache-2.0 AND MIT AND Unicode-3.0
@@ -66,6 +66,9 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.2-1
+- Update to 0.9.2
+
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.1-1
 - Show attacks with arrows alone, and outline a region that holds too many pieces.
 
