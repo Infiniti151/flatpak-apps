@@ -92,10 +92,12 @@ pip3 install --no-deps --no-build-isolation --ignore-installed \
 
 %changelog
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
-- Update to 1.2.0
+- Import curl command when insert in url entry
+- Create a option to export request as Curl command
+- Create a widget to view script logs
+- Fix postman import when is a form data
 
 * Wed Dec 09 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
-- 1.1.0
 - Create a page to expand request response body
 - Show horizontal scroll in textview
 - Add empty state when has no env created

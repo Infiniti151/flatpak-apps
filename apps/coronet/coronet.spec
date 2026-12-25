@@ -1,12 +1,15 @@
-%global         app_id        page.codeberg.petsoi.coronet
-%global         forgeurl      https://codeberg.org/petsoi/coronet
-%global         tag           v%{version}
+%if 0%{?eln}
+%global         debug_package       %{nil}
+%endif
+%global         app_id              page.codeberg.petsoi.coronet
+%global         forgeurl            https://codeberg.org/petsoi/coronet
+%global         tag                 v%{version}
 
 Name:           coronet
 Version:        0.9.1
 Release:        1%{?dist}
 Summary:        Place crowns in a logic puzzle
-License:        GPL-3
+License:        GPL-3 AND Apache-2.0 AND MIT AND Unicode-3.0
 BugURL:         https://github.com/Infiniti151/flatpak-apps
 
 %forgemeta
@@ -43,6 +46,7 @@ Left-click a cell to place or remove a crown, drag a crown to move it, right-cli
 
 %build
 %meson_build
+env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none --format '{p}: {l}' | sed -E 's/ \(\*\)$//; s/ \(\/[^)]*\)//' | sort -u > LICENSE.dependencies
 
 %install
 %meson_install
@@ -52,22 +56,21 @@ Left-click a cell to place or remove a crown, drag a crown to move it, right-cli
 %meson_test
 
 %files -f %{name}.lang
-%license LICENSE
+%license LICENSE LICENSE.dependencies
 %doc readme.md
 %{_bindir}/%{name}
-%{_appsdir}/*.desktop
-%{_scalableiconsdir}/*.svg
-%{_symboliciconsdir}/*.svg
-%{_gschemasdir}/*.gschema.xml
-%{_metainfodir}/*.metainfo.xml
-
+%{_appsdir}/%{app_id}.desktop
+%{_scalableiconsdir}/%{app_id}.svg
+%{_symboliciconsdir}/%{app_id}-symbolic.svg
+%{_gschemasdir}/%{app_id}.gschema.xml
+%{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.1-1
-- Update to 0.9.1
+- Show attacks with arrows alone, and outline a region that holds too many pieces.
 
 * Thu Dec 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.0-1
-- Update to 0.9.0
+- New boards with rooks, bishops, knights and mixed pieces, grouped by difficulty. Arrows and frames show which rules are broken.
 
 * Fri Nov 13 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.8.1-1
 - Shrink the app size by letting GTK render the crown images.

@@ -31,6 +31,15 @@ import xml.etree.ElementTree as ET
 
 USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
+GITHUB_API_BASE = "https://api.github.com"
+GITHUB_RAW_BASE = "https://raw.githubusercontent.com"
+CODEBERG_BASE = "https://codeberg.org"
+CODEBERG_API_BASE = f"{CODEBERG_BASE}/api/v1"
+FLATHUB_API_BASE = "https://flathub.org/api/v2"
+
+GITHUB_API_HOST = (urllib.parse.urlparse(GITHUB_API_BASE).hostname or "").lower()
+CODEBERG_HOST = (urllib.parse.urlparse(CODEBERG_BASE).hostname or "").lower()
+
 GIT_ONLY_HOSTS = {"gitlab.gnome.org"}
 
 METAINFO_PATTERN = re.compile(
@@ -74,12 +83,24 @@ SECTION_HEADERS = {
 
 HTML_TAG_RE = re.compile(r"<[^>\r\n]*>")
 
+VERSION_LINE_RE = re.compile(
+    r"^v?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?(?:\s*[-–—(].*)?$",
+    re.IGNORECASE,
+)
+
+VERSION_PREFIX_RE = re.compile(r"^[vV]\.?")
+
+BULLET_PREFIX_RE = re.compile(r"^[-*•+]\s+")
 
 def fetch_url(url, timeout=1.5):
     headers = {"User-Agent": USER_AGENT}
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
     token = os.environ.get("GITHUB_TOKEN")
-    if token and urllib.parse.urlparse(url).hostname == "api.github.com":
+    if token and host == GITHUB_API_HOST:
         headers["Authorization"] = f"Bearer {token}"
+    codeberg_token = os.environ.get("CODEBERG_TOKEN")
+    if codeberg_token and host == CODEBERG_HOST:
+        headers["Authorization"] = f"Bearer {codeberg_token}"
     try:
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=timeout) as response:
@@ -96,6 +117,8 @@ def _is_colon_label(text: str) -> bool:
     words = s[:-1].split()
     return 1 <= len(words) <= 4 and len(s) <= 40
 
+def _strip_leading_bullet(text: str) -> str:
+    return BULLET_PREFIX_RE.sub("", text.strip()).strip()
 
 def _is_markdown_heading(text: str) -> tuple[bool, str]:
     s = text.strip()
@@ -120,6 +143,22 @@ def _is_section_header(text: str) -> bool:
     if s.startswith("[") and s.endswith("]"):
         s = s[1:-1].strip()
     return s.lower() in SECTION_HEADERS
+
+
+def _is_version_line(text: str, target_ver: str | None = None) -> bool:
+    s = text.strip().strip("*_`[]()").strip()
+    if not s:
+        return False
+    norm_s = VERSION_PREFIX_RE.sub("", s).strip()
+    if target_ver:
+        norm_target = VERSION_PREFIX_RE.sub("", target_ver).strip()
+        if (
+            norm_s == norm_target
+            or norm_s.startswith(f"{norm_target} ")
+            or norm_s.startswith(f"{norm_target}-")
+        ):
+            return True
+    return bool(VERSION_LINE_RE.match(s))
 
 
 def _is_previous_release_heading(text: str, target_ver: str) -> bool:
@@ -168,10 +207,17 @@ def parse_appstream_changelog(xml_content, target_ver):
                         if _is_colon_label(text):
                             continue
 
+                        if _is_version_line(text, target_ver):
+                            continue
+
                         skip_section = False
-                        items.append(f"- {text}")
+                        cleaned = _strip_leading_bullet(text)
+                        if cleaned:
+                            items.append(f"- {cleaned}")
                     elif elem.tag == "li" and not skip_section:
-                        items.append(f"- {text}")
+                        cleaned = _strip_leading_bullet(text)
+                        if cleaned:
+                            items.append(f"- {cleaned}")
 
                 if items:
                     return "\n".join(items)
@@ -202,7 +248,11 @@ def find_metainfo_paths_in_git(files):
 def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=None):
     if not app_id:
         return None
-    host = {"github": "github.com", "codeberg": "codeberg.org"}.get(provider, instance)
+    host = {"github": GITHUB_API_HOST.replace("api.", ""), "codeberg": CODEBERG_HOST}.get(
+        provider, instance
+    )
+    if provider == "github":
+        host = (urllib.parse.urlparse(GITHUB_RAW_BASE).hostname or "github.com").lower()
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     with tempfile.TemporaryDirectory() as tmp:
 
@@ -289,11 +339,11 @@ def candidate_paths(app_id, repo=""):
 def raw_url(provider, instance, repo, ref, path, ref_type="branch"):
     """Raw-file URL for one path at a ref (branch or tag)."""
     if provider == "github":
-        return f"https://raw.githubusercontent.com/{repo}/{ref}/{path}"
+        return f"{GITHUB_RAW_BASE}/{repo}/{ref}/{path}"
     if provider == "gitlab":
         return f"https://{instance}/{repo}/-/raw/{ref}/{path}"
     if provider == "codeberg":
-        return f"https://codeberg.org/{repo}/raw/{ref_type}/{ref}/{path}"
+        return f"{CODEBERG_BASE}/{repo}/raw/{ref_type}/{ref}/{path}"
     return None
 
 
@@ -318,9 +368,9 @@ def list_tree_via_api(provider, repo, ref):
     """List every file path at a ref with ONE API call (GitHub/Codeberg only)."""
     quoted = urllib.parse.quote(ref, safe="")
     if provider == "github":
-        url = f"https://api.github.com/repos/{repo}/git/trees/{quoted}?recursive=1"
+        url = f"{GITHUB_API_BASE}/repos/{repo}/git/trees/{quoted}?recursive=1"
     elif provider == "codeberg":
-        url = f"https://codeberg.org/api/v1/repos/{repo}/git/trees/{quoted}?recursive=true&per_page=10000"
+        url = f"{CODEBERG_API_BASE}/repos/{repo}/git/trees/{quoted}?recursive=true&per_page=10000"
     else:
         return None
     raw = fetch_url(url, timeout=8)
@@ -384,7 +434,7 @@ def _strip_html_tags(text: str) -> str:
     return "".join(out)
 
 
-def _normalize_release_notes(body: str) -> str | None:
+def _normalize_release_notes(body: str, target_ver: str | None = None) -> str | None:
     items = []
     in_unreleased = False
     current_section = None
@@ -411,6 +461,9 @@ def _normalize_release_notes(body: str) -> str | None:
             if title_lower in {"changelog", "release notes", "what's changed"}:
                 current_section = None
                 continue
+            if _is_version_line(title, target_ver):
+                current_section = None
+                continue
             current_section = title.strip("[]")
             continue
 
@@ -423,6 +476,10 @@ def _normalize_release_notes(body: str) -> str | None:
         if not cleaned:
             continue
 
+        # Skip standalone version lines/headers (e.g., "1.2.0" or "v1.2.0")
+        if _is_version_line(cleaned, target_ver):
+            continue
+
         # Optional: keep section context on the first item or prefix lightly
         if current_section and current_section.lower() not in {"changes", "other changes"}:
             items.append(f"- {current_section}: {cleaned}")
@@ -433,12 +490,32 @@ def _normalize_release_notes(body: str) -> str | None:
     return "\n".join(items) if items else None
 
 
-def get_api_changelog(provider, instance, repo, target_ver):
-    encoded_repo = urllib.parse.quote(repo, safe="")
+def get_release_by_tag_api(provider, repo, raw_ver, clean_ver):
+    if provider != "codeberg":
+        return None
+    for tag in dict.fromkeys([raw_ver, clean_ver, f"v{clean_ver}"]):
+        if not tag:
+            continue
+        quoted = urllib.parse.quote(tag, safe="")
+        raw = fetch_url(f"{CODEBERG_API_BASE}/repos/{repo}/releases/tags/{quoted}", timeout=8)
+        if not raw:
+            continue
+        try:
+            body = (json.loads(raw).get("body") or "").strip()
+            if body:
+                normalized = _normalize_release_notes(body, clean_ver)
+                if normalized:
+                    return normalized
+        except Exception:
+            continue
+    return None
 
-    api_config = {
+
+def _forge_latest_release_config(provider, instance, repo):
+    encoded_repo = urllib.parse.quote(repo, safe="")
+    return {
         "github": (
-            f"https://api.github.com/repos/{repo}/releases/latest",
+            f"{GITHUB_API_BASE}/repos/{repo}/releases/latest",
             lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", "")),
         ),
         "gitlab": (
@@ -453,15 +530,18 @@ def get_api_changelog(provider, instance, repo, target_ver):
             ),
         ),
         "codeberg": (
-            f"https://codeberg.org/api/v1/repos/{repo}/releases/latest",
+            f"{CODEBERG_API_BASE}/repos/{repo}/releases/latest",
             lambda data: (data.get("tag_name", "") or data.get("name", ""), data.get("body", "")),
         ),
-    }
+    }.get(provider)
 
-    if provider not in api_config:
+
+def get_api_changelog(provider, instance, repo, target_ver):
+    api_entry = _forge_latest_release_config(provider, instance, repo)
+    if not api_entry:
         return None
 
-    url, extract_info = api_config[provider]
+    url, extract_info = api_entry
 
     try:
         raw = fetch_url(url, timeout=8)
@@ -473,11 +553,11 @@ def get_api_changelog(provider, instance, repo, target_ver):
             return None
 
         # Confirm the forge's latest release tag corresponds to the requested version
-        clean_tag = re.sub(r"^[vV]\.?", "", tag_name).strip()
+        clean_tag = VERSION_PREFIX_RE.sub("", tag_name).strip()
         if clean_tag != target_ver:
             return None
 
-        return _normalize_release_notes(body)
+        return _normalize_release_notes(body, target_ver)
     except Exception:
         return None
 
@@ -498,7 +578,7 @@ def main():
 
         # 1. PRIMARY: Flathub Appstream API
         try:
-            raw = fetch_url(f"https://flathub.org/api/v2/appstream/{app_id}", timeout=8)
+            raw = fetch_url(f"{FLATHUB_API_BASE}/appstream/{app_id}", timeout=8)
             if raw:
                 data = json.loads(raw)
                 releases = data.get("releases", [])
@@ -544,7 +624,7 @@ def main():
                 sys.argv[5],
             )
 
-        clean_ver = re.sub(r"^[vV]\.?", "", raw_ver)
+        clean_ver = VERSION_PREFIX_RE.sub("", raw_ver)
 
         git_only = instance in GIT_ONLY_HOSTS
 
@@ -554,9 +634,12 @@ def main():
                 provider, instance, repo, app_id, "get-changelog", clean_ver, ref=raw_ver
             )
         else:
-            changelog = fetch_via_tree(
-                provider, instance, repo, "get-changelog", raw_ver, "tag", clean_ver
-            )
+            if provider == "codeberg":
+                changelog = get_release_by_tag_api(provider, repo, raw_ver, clean_ver)
+            if not changelog:
+                changelog = fetch_via_tree(
+                    provider, instance, repo, "get-changelog", raw_ver, "tag", clean_ver
+                )
             if not changelog:
                 urls = generate_candidate_urls(
                     provider, instance, repo, app_id, refs=(raw_ver,), ref_type="tag"
