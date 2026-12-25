@@ -5,7 +5,7 @@
 %global         debug_package %{nil}
 
 Name:           panapidas
-Version:        1.1.0
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        HTTP client for APIs
 License:        GPL-3.0-only AND MIT
@@ -91,6 +91,9 @@ pip3 install --no-deps --no-build-isolation --ignore-installed \
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
+- Update to 1.2.0
+
 * Wed Dec 09 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
 - 1.1.0
 - Create a page to expand request response body
