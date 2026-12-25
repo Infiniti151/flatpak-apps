@@ -65,6 +65,7 @@ jobs:
         id: update
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
           PROVIDER: "${{ matrix.provider }}"
           REPO: "${{ matrix.upstream_repo }}"
           INSTANCE: "${{ matrix.instance }}"

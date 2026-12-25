@@ -67,7 +67,7 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 
 %changelog
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.2-1
-- Update to 0.9.2
+- Set or remove several X marks in one drag, clear the whole board, or let the game mark the fields that can't take a piece. The piece symbols on mixed boards are easier to see.
 
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.1-1
 - Show attacks with arrows alone, and outline a region that holds too many pieces.
