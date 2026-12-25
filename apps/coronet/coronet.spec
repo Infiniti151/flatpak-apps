@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           coronet
-Version:        0.9.0
+Version:        0.9.1
 Release:        1%{?dist}
 Summary:        Place crowns in a logic puzzle
 License:        GPL-3
@@ -63,6 +63,9 @@ Left-click a cell to place or remove a crown, drag a crown to move it, right-cli
 
 
 %changelog
+* Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.1-1
+- Update to 0.9.1
+
 * Thu Dec 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.0-1
 - Update to 0.9.0
 
