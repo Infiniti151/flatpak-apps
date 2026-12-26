@@ -3,7 +3,7 @@
 %global         tag                 v%{version}
 
 Name:           planify
-Version:        4.22.0
+Version:        4.22.1
 Release:        1%{?dist}
 Summary:        Forget about forgetting things
 License:        GPL-3.0-or-later
@@ -143,6 +143,18 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_datadir}/vala/vapi/%{name}.*
 
 %changelog
+* Sat Dec 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.22.1-1
+- Planify 4.22.1 fixes several Todoist sync issues, speeds up sorting tasks by name and keeps the window usable with large text.
+- Sorting tasks by name is much faster. With 10,000 tasks it went from about 530 ms to 13 ms.
+- The window keeps its minimum width when using large text or a bigger font size.
+- The main menu, tooltips and keyboard shortcuts follow the GNOME conventions more closely. Ctrl+? opens the keyboard shortcuts.
+- Todoist: tasks added offline in a new section no longer show up twice after syncing.
+- Todoist: open sections no longer fold themselves on sync.
+- Todoist: deleted projects no longer come back without a name until the next restart.
+- Reminders saved in the database are no longer registered twice.
+- CalDAV: picking only a date for an imported deadline now keeps it as a date, without a time.
+- Fixed an overflow in the preferences.
+
 * Thu Dec 24 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.22.0-1
 - Planify 4.22.0 lets you open views in their own windows, adds many keyboard shortcuts, redesigns the sidebar filters, the preferences and the change history, and syncs deadlines with CalDAV and Nextcloud.
 - Merry Christmas and happy holidays to everyone who uses and supports Planify! 🎄
