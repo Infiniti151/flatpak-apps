@@ -434,6 +434,13 @@
         "auto-update": true
     },
     {
+        "app_name": "keymaker",
+        "upstream_repo": "tobagin/keymaker",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "keypunch",
         "upstream_repo": "bragefuglseth/keypunch",
         "provider": "github",
