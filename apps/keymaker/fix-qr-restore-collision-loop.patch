@@ -1,0 +1,18 @@
+Fix QR emergency backup restore hang on key-name collisions.
+
+Update EmergencyVault.restore_from_qr_data so filename deduplication appends a numeric suffix to a computed base filename instead of passing it as the fallback argument to safe_base_filename, preventing an infinite loop when a restored key already exists in ~/.ssh.
+
+---
+diff --git a/src/backend/vault/EmergencyVault.vala b/src/backend/vault/EmergencyVault.vala
+index ed9ba87..21d3382 100644
+--- a/src/backend/vault/EmergencyVault.vala
++++ b/src/backend/vault/EmergencyVault.vala
+@@ -879,7 +879,7 @@ namespace KeyMaker {
+             // Ensure unique names
+             var counter = 1;
+             while (private_dest.query_exists () || public_dest.query_exists ()) {
+-                base_name = KeyMaker.Filesystem.safe_base_filename (display_name, @"restored_key_$(counter)", 50);
++                base_name = @"$(initial_base)_$(counter)";
+                 private_dest = ssh_dir.get_child (base_name);
+                 public_dest = ssh_dir.get_child (base_name + ".pub");
+                 counter++;

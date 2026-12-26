@@ -14,6 +14,7 @@ BugURL:         https://github.com/Infiniti151/flatpak-apps
 
 URL:            %{forgeurl}
 Source0:        %{forgesource}
+Patch0:         https://raw.githubusercontent.com/Infiniti151/flatpak-apps/dev/apps/keymaker/fix-qr-restore-collision-loop.patch
 
 BuildRequires:  meson >= 1.0.0
 BuildRequires:  appstream
@@ -36,6 +37,7 @@ BuildRequires:  pkgconfig(vte-2.91-gtk4) >= 0.70
 
 Requires:       hicolor-icon-theme
 Requires:       openssh
+Requires:       qrcode
 
 %description
 Keymaker allows you to manage your SSH keys without dealing with the command line. It helps you generate new keys, view existing ones, and deploy them to servers with a simple interface.
