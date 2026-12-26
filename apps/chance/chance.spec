@@ -7,7 +7,7 @@
 %global         upstream_name       rollit
 
 Name:           chance
-Version:        0
+Version:        4.0.4
 Release:        1%{?dist}
 Summary:        Roll the dice
 License:        GPL-3.0-or-later AND MIT AND Unicode-3.0
@@ -78,3 +78,7 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_symboliciconsdir}/%{app_id}-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Sat Dec 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 4.0.4-1
+- This release updates Chance to the GNOME 51 runtime, and also marks development completely moving off of GitHub over here to Codeberg.
