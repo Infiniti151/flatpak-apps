@@ -84,6 +84,13 @@
         "auto-update": true
     },
     {
+        "app_name": "chance",
+        "upstream_repo": "zelikos/chance",
+        "provider": "codeberg",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "chapterize",
         "upstream_repo": "snensmens/chapterize",
         "provider": "codeberg",
