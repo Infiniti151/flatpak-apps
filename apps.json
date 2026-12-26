@@ -399,6 +399,13 @@
         "auto-update": true
     },
     {
+        "app_name": "imprint",
+        "upstream_repo": "marcomsousa/imprint",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "inscriptions",
         "upstream_repo": "elly-code/inscriptions",
         "provider": "codeberg",

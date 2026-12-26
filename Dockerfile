@@ -41,20 +41,6 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- imprint dependencies --- \
-    'pkgconfig(cups3)' \
-    'pkgconfig(gtk4)' \
-    'pkgconfig(libadwaita-1)' \
-    'pkgconfig(poppler-glib)' \
-    appstream \
-    cargo-rpm-macros \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gcc \
-    gettext && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace
