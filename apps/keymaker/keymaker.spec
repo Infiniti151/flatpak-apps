@@ -4,7 +4,7 @@
 %global         upstream_name keysmith
 
 Name:           keymaker
-Version:        0
+Version:        1.6.0
 Release:        1%{?dist}
 Summary:        Manage SSH keys easily
 License:        GPL-3.0-or-later
@@ -77,3 +77,11 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_hicolordir}/scalable/actions/%{app_id}-*-symbolic.svg
 %{_gschemasdir}/%{app_id}.gschema.xml
 %{_metainfodir}/%{app_id}.metainfo.xml
+
+%changelog
+* Sat Dec 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.6.0-1
+- Keymaker 1.6.0 is a maintenance release moving to the GNOME 51 runtime and updating bundled libraries.
+- Update to the GNOME 51 runtime
+- Update bundled OpenSSH to 10.6p2
+- Update bundled VTE (0.84.2), zbar (0.23.95), simdutf (9.5.0), and fast_float (8.4.0)
+- Drop unused libsoup, libsecret, and webkitgtk dependencies
