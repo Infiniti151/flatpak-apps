@@ -36,6 +36,7 @@ BuildRequires:  pkgconfig(vte-2.91-gtk4) >= 0.70
 
 Requires:       hicolor-icon-theme
 Requires:       openssh
+Requires:       qrencode
 
 %description
 Keymaker allows you to manage your SSH keys without dealing with the command line. It helps you generate new keys, view existing ones, and deploy them to servers with a simple interface.
