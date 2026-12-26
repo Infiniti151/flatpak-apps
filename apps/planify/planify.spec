@@ -114,8 +114,6 @@ fi
 %meson_install
 %find_lang %{app_id}
 
-rm -f %{buildroot}%{_scalableiconsdir}/%{app_id}.Devel.svg
-
 %check
 %meson_test --suite cli
 appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xml
@@ -134,11 +132,11 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_searchprovidersdir}/%{app_id}.SearchProvider.ini
 
 %files libs
-%{_libdir}/libplanify.so.*
+%{_libdir}/lib%{name}.so.*
 
 %files devel
 %{_includedir}/%{name}/
-%{_libdir}/libplanify.so
+%{_libdir}/lib%{name}.so
 %{_libdir}/pkgconfig/%{name}.pc
 %{_datadir}/vala/vapi/%{name}.*
 
