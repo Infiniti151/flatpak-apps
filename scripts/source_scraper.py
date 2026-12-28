@@ -12,6 +12,8 @@ updates RPM spec SourceX lines and backing %global version macros:
   - Binary-to-source cases (.whl manifest with .tar.gz spec): resolves sdist via PyPI JSON
     while preserving %{macro} placeholders when present
   - Multi-arch manifests: prefers x86_64 entries
+  - npm:<project> keywords: syncs registry.npmjs.org SourceX URLs and bundled(npm())
+    Provides to the package-lock.json of the project the manifest builds
 
 Usage:
     source_scraper.py <provider> <instance> <repo> <version> <spec_path> \\
@@ -189,7 +191,7 @@ def fetch_pypi_sdist_url(package_name, version):
 
     payload = json.loads(raw)
     for item in payload.get("urls", []):
-        if item.get("packagetype") == "sdist" and item.get("filename", "").endswith("TARBALL_EXT"):
+        if item.get("packagetype") == "sdist" and item.get("filename", "").endswith(TARBALL_EXT):
             return item.get("url")
     return None
 
@@ -216,6 +218,83 @@ def _update_global_macro(spec_content, macro_name, new_ver):
     return updated, True, current_ver
 
 
+def _npm_locked_versions(manifest_data, keyword, file_path):
+    """Versions and direct dependencies from the lock file of the project the manifest builds."""
+    matches = []
+    _collect_matching_urls(manifest_data, keyword, matches)
+    for entry, url in matches:
+        repo = re.match(r"https://github\.com/([^/]+/[^/]+?)(?:\.git)?$", url)
+        ref = entry.get("tag") or entry.get("commit")
+        if repo and ref:
+            break
+    else:
+        print(f"::error::==> [ERROR] No tagged GitHub source for '{keyword}' in {file_path}")
+        sys.exit(1)
+
+    lock_url = f"https://raw.githubusercontent.com/{repo.group(1)}/{ref}/package-lock.json"
+    raw = fetch_url(lock_url)
+    if not raw:
+        print(f"::error::==> [ERROR] Failed to fetch {lock_url}")
+        sys.exit(1)
+
+    packages = json.loads(raw).get("packages", {})
+    versions = {
+        path.removeprefix("node_modules/"): info["version"]
+        for path, info in packages.items()
+        if path.startswith("node_modules/") and "version" in info
+    }
+    # The project itself is not listed under node_modules, so take it from the tag
+    if entry.get("tag"):
+        versions[keyword] = entry["tag"].removeprefix("v")
+    return versions, list(packages.get("", {}).get("dependencies", {}))
+
+
+def process_npm_sources(spec_content, manifest_data, file_path, keyword):
+    """Sync npm registry SourceX URLs and bundled(npm(...)) Provides to the lock file."""
+    versions, dependencies = _npm_locked_versions(manifest_data, keyword, file_path)
+    source_pattern = re.compile(
+        r"^(Source\d+:\s+https://registry\.npmjs\.org/)((?:@[^/\s]+/)?[^/\s]+)"
+        r"(/-/[^/\s]+?-)(\d[^/\s]*)(\.tgz)",
+        re.MULTILINE,
+    )
+    if not source_pattern.search(spec_content):
+        print("::error::==> [ERROR] No registry.npmjs.org Source lines found in spec")
+        sys.exit(1)
+
+    # The d3 bundle covers the d3-* modules; anything else needs its own Source
+    packaged = {match.group(2) for match in source_pattern.finditer(spec_content)}
+    missing = [d for d in dependencies if not d.startswith("d3-") and d not in packaged]
+    if missing:
+        print(
+            f"::error::==> [ERROR] '{keyword}' has dependencies with no Source line: "
+            f"{', '.join(missing)}. Add them to the spec (Source, %install, License)."
+        )
+        sys.exit(1)
+
+    def bump(match):
+        prefix, package, middle, old_ver, ext = match.groups()
+        new_ver = versions.get(package)
+        if not new_ver:
+            print(f"::error::==> [ERROR] '{package}' is not in the lock file for '{keyword}'")
+            sys.exit(1)
+        if new_ver != old_ver:
+            print(f"{CYAN}==> [INFO] {package}: {old_ver} -> {new_ver}{RESET}")
+            if package == "@hpcc-js/wasm":
+                print("::warning::hpcc-js wasm changed: check the bundled Graphviz version")
+        return f"{prefix}{package}{middle}{new_ver}{ext}"
+
+    updated = source_pattern.sub(bump, spec_content)
+
+    for package, new_ver in versions.items():
+        updated = re.sub(
+            rf"^(Provides:\s+bundled\(npm\({re.escape(package)}\)\)\s*=\s*)\S+",
+            rf"\g<1>{new_ver}",
+            updated,
+            flags=re.MULTILINE,
+        )
+    return updated
+
+
 def process_spec_sources(spec_path, manifest_data, file_path, keywords):
     """Update spec SourceX lines and/or backing %global version macros."""
     try:
@@ -229,6 +308,14 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
     changes_made = False
 
     for idx, keyword in enumerate(keywords, start=1):
+        if keyword.startswith("npm:"):
+            synced = process_npm_sources(
+                updated_spec, manifest_data, file_path, keyword.removeprefix("npm:")
+            )
+            changes_made = changes_made or synced != updated_spec
+            updated_spec = synced
+            continue
+
         manifest_url = search_data_for_url(manifest_data, keyword)
         if not manifest_url:
             print(
@@ -250,7 +337,7 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
         is_hash_url = is_hash_packages_url(current_url) or is_hash_packages_url(manifest_url)
 
         manifest_ver = extract_version_from_url(manifest_url)
-        wants_tarball = current_url.endswith("TARBALL_EXT") and manifest_url.endswith(".whl")
+        wants_tarball = current_url.endswith(TARBALL_EXT) and manifest_url.endswith(".whl")
         resolved_sdist = (
             fetch_pypi_sdist_url(keyword, manifest_ver) if wants_tarball and manifest_ver else None
         )
@@ -263,7 +350,7 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
             target_url = resolved_sdist or manifest_url
 
         embedded_macro = _extract_embedded_macro(current_url)
-        if embedded_macro and manifest_ver and target_url.endswith("TARBALL_EXT"):
+        if embedded_macro and manifest_ver and target_url.endswith(TARBALL_EXT):
             # Preserve %{macro_name} in SourceX so the URL stays macro-driven.
             target_url = re.sub(
                 rf"-{re.escape(manifest_ver)}(?=\.tar\.gz(?:[?#].*)?$)",
@@ -332,7 +419,7 @@ def process_spec_sources(spec_path, manifest_data, file_path, keywords):
     else:
         print(
             f"{CYAN}==> [INFO] All external sources in {spec_path} are already up to date. "
-            "No changes made.{RESET}"
+            f"No changes made.{RESET}"
         )
 
 

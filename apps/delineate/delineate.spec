@@ -39,6 +39,10 @@ BuildRequires:  pkgconfig(webkitgtk-6.0) >= 2.43
 
 Requires:       hicolor-icon-theme
 
+Provides:       bundled(npm(d3)) = 7.9.0
+Provides:       bundled(npm(@hpcc-js/wasm)) = 2.20.0
+Provides:       bundled(npm(d3-graphviz)) = 5.6.0
+
 %description
 Delineate provides facilities to edit and draw graphs specified in the DOT language It is designed to be a simple and intuitive tool for creating and editing graphs, with a focus on the user experience.
 
@@ -105,5 +109,7 @@ glib-compile-schemas --dry-run --strict %{buildroot}%{_gschemasdir}/
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
-* Sat Dec 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.1.1-1
-- Test
+* Sat Dec 26 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.1.2-1
+- This release contains minor changes:
+- Updated UI
+- Updated translations
