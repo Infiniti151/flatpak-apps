@@ -30,7 +30,7 @@ Requires:       libadwaita >= 1.8
 Keep, categorize, and organize a list of %{name} counters.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 # Replace Flatpak-only /app paths with system paths and fall back to ~/.config when XDG_CONFIG_HOME is unset
 sed -i 's|/app/data/%{name}.gresource|%{_datadir}/%{name}/%{name}.gresource|' main.lua
 sed -i 's|"/app/share/locale"|"%{_datadir}/%{name}/locale"|' main.c

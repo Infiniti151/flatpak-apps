@@ -56,7 +56,7 @@ Features:
 - Suitable for all skill levels, from beginners to experts
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

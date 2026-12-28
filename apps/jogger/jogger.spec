@@ -44,7 +44,7 @@ Requires:       hicolor-icon-theme
 Track and view your runs, walks, cycles, swims, and other workouts on mobile Linux.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

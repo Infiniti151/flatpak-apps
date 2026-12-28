@@ -46,7 +46,7 @@ Features:
 - Light and dark styles, available in several languages.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

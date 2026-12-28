@@ -39,7 +39,7 @@ Coronet is a logic puzzle game. The grid is divided into colored regions; place 
 Left-click a cell to place or remove a crown, drag a crown to move it, right-click (or long-press on touch) to mark a cell you've deduced can't hold one. Crowns that break a rule are outlined in red.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

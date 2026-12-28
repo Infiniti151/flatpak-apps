@@ -38,7 +38,7 @@ Requires:       hicolor-icon-theme
 Nucleus gives you the ability to view the periodic table of the elements, as well as a variety of properties for each element, some with a visual representation. There is also search functionality which gives you the elements in a list for efficient viewing
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -38,7 +38,7 @@ Requires:       python3-dbus
 Whisper allows you to listen to your microphone through your speakers using Pipewire
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

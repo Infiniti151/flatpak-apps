@@ -40,7 +40,7 @@ When you start a timer, you are going underwater where distractions cannot reach
 - Project Tracking and Stats: Logs focused time against specific projects securely on your device.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

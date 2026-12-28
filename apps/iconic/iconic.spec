@@ -39,7 +39,7 @@ This program works best in combination with the app "Icon library" found on flat
 This program is written in Rust and Libadwaita and is my first attempt at creating an application
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 # Fix hardcoded Flatpak path for RPM/system installs
 sed -i 's|/app/share/Iconic/folders/|/usr/share/Iconic/folders/|g' src/windows/file_handling.rs
 

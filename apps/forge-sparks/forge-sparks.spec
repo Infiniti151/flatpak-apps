@@ -42,7 +42,7 @@ Requires:       libadwaita
 Simple notifier app with support for GitLab, Github, Gitea and Forgejo.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 sed -i '/"compilerOptions"[[:space:]]*:[[:space:]]*{/a\    "rootDir": "./src",' tsconfig.json
 

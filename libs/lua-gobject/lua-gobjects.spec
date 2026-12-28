@@ -28,7 +28,7 @@ GObject-Introspection, such as GTK, libadwaita, GLib, Gio and Pango. It is
 a fork of LGI.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dtests=false

@@ -52,7 +52,7 @@ Features include:
 - Saving recordings when the app quits
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 meson subprojects download $(basename -s .wrap subprojects/live*.wrap)
 
 %conf

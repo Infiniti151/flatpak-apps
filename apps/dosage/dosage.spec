@@ -48,7 +48,7 @@ Features:
 - Duration — Define the start and end dates
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

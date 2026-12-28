@@ -62,7 +62,7 @@ Newsflash is a program designed to complement an already existing web-based RSS 
 It combines all the advantages of web based services like syncing across all your devices with everything you expect from a modern desktop program: Desktop notifications, fast search and filtering, tagging, handy keyboard shortcuts andhaving access to all your articles for as long as you like.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dprofile=default

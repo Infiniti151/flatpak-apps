@@ -60,7 +60,7 @@ Features:
 - Keyboard shortcuts for quick access to all functions
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -47,7 +47,7 @@ Features:
 - Support for Germany, the US (only weather alerts) and Ukraine (only air raid alerts) with more countries coming soon
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dadwaita=true

@@ -89,7 +89,7 @@ The %{name}-devel package contains libraries, header files, and Vala bindings
 for developing applications that use Planify's core API.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 # chrono is packaged separately (libchrono); never fall back to a bundled copy
 rm -f subprojects/chrono.wrap

@@ -36,7 +36,7 @@ Mundi is a geography learning application for the GNOME desktop. Explore interac
 Features include discovery mode for free exploration, timed quizzes with score tracking, multiple exercises per country, and a results view to review your performance.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

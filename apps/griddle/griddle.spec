@@ -36,7 +36,7 @@ Griddle is a picture logic puzzle game. Fill in cells on a grid according to num
 Left-click a cell to fill it in, right-click to cross out a cell you know must stay empty. A clue lights up once its line is complete.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

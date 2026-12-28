@@ -36,7 +36,7 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

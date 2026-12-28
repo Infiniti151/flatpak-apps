@@ -50,7 +50,7 @@ If you like this app please do not hesitate to donate to encourage its developme
 Libretranslate support is considered, but a heavy time and energy investment, so may or may not happen.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

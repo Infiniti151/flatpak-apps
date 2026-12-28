@@ -34,7 +34,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, library link and pkg-config file for building against %{name}.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 # The Makefiles link the shared library with DSOFLAGS, not LDFLAGS

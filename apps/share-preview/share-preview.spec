@@ -40,7 +40,7 @@ Requires:       hicolor-icon-theme
 Preview and debug websites metadata tags for social media share.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

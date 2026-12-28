@@ -43,7 +43,7 @@ Features include:
 - Convert your text between camelCase, PascalCase, Sentence case, snake_case, kebab-case, and space-separated
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson \

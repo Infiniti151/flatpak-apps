@@ -39,7 +39,7 @@ Requires:       python3-gobject
 A simple utility for the calculation and analysis of IP subnet values, designed to simplify network configuration tasks.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

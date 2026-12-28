@@ -43,7 +43,7 @@ The game supports different word lists and lengths in multiple languages. Curren
 Want to see your language in the game? Feel free to send me a word list!
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 find . -name "*metainfo.xml*" -exec sed -i '/<releases>/,/<\/releases>/d' {} +
 
 %conf

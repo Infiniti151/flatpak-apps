@@ -39,7 +39,7 @@ Requires:       hicolor-icon-theme
 NetPeek is a simple network scanner that helps you discover active devices on your local network.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

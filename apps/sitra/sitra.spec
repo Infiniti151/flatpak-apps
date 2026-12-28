@@ -47,7 +47,7 @@ Get your fonts from online sources with a sleek, friendly user interface. Sitra 
 - Filter font by category using the toggle buttons or by family and subset using search
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

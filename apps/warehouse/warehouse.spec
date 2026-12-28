@@ -53,7 +53,7 @@ Features:
 - Responsive UI to fit large and small screen sizes
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 sed -i "s/args: \['validate', appstream_file\]/args: ['validate-relax', '--nonet', appstream_file]/g" data/meson.build
 
 %conf

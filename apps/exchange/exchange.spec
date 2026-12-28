@@ -48,7 +48,7 @@ Features:
 - Automatically detects format when pasting or opening files
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

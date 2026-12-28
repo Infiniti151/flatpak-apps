@@ -36,7 +36,7 @@ Requires:       python3-gobject
 A small time killer where you make words out of randomly generated letters. You can play in either free play mode, timed, or length mode where the goal is maximize the size of the words
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

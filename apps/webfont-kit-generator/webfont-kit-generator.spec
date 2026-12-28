@@ -48,7 +48,7 @@ Webfont Bundler is a simple utility that allows you to generate woff, woff2 and 
 Webfont Bundler also includes a tool to Download fonts from Google Fonts for self-hosting.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

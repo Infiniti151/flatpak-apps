@@ -49,7 +49,7 @@ Features:
 - Let it Happen
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

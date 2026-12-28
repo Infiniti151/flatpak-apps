@@ -53,7 +53,7 @@ Features:
 - Metric and imperial units, and 12- or 24-hour clock
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

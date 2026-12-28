@@ -42,7 +42,7 @@ Below are the main features of Egghead:
 - Switch to dark, light, or system mode
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson
