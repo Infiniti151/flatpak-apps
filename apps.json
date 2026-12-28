@@ -77,6 +77,13 @@
         "auto-update": true
     },
     {
+        "app_name": "carabiner",
+        "upstream_repo": "sugarycandybar/Carabiner",
+        "provider": "github",
+        "instance": "",
+        "auto-update": false
+    },
+    {
         "app_name": "censor",
         "upstream_repo": "censor/censor",
         "provider": "codeberg",
