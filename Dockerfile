@@ -42,20 +42,20 @@ FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
 RUN dnf install -y \
-    # --- delineate dependencies --- \
-    'pkgconfig(gio-2.0)' \
+    # --- forge-sparks dependencies --- \
     'pkgconfig(glib-2.0)' \
     'pkgconfig(gtk4)' \
-    'pkgconfig(gtksourceview-5)' \
     'pkgconfig(libadwaita-1)' \
-    'pkgconfig(webkitgtk-6.0)' \
     appstream \
-    cargo \
+    blueprint-compiler \
     desktop-file-utils \
     forge-srpm-macros \
     gettext \
+    git-core \
+    gjs \
     gtk-update-icon-cache \
-    meson && \
+    meson \
+    tsc && \
     dnf clean all && \
     rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
