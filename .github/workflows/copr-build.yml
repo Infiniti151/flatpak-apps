@@ -115,6 +115,10 @@ jobs:
               FILE_PATH="build-aux/dukpy.json"
               KEYWORDS="dukpy"
               ;;
+            delineate)
+              FILE_PATH="build-aux/io.github.seadve.Delineate.Devel.json"
+              KEYWORDS="npm:d3-graphviz"
+              ;;
             *)
               FILE_PATH=""
               KEYWORDS=""
@@ -133,7 +137,7 @@ jobs:
 
           DATE=$(date +"%a %b %d %Y")
           AUTHOR="Infiniti151 <43163551+Infiniti151@users.noreply.github.com>"
-          echo "* $DATE $AUTHOR - $NEW_VER-1" > entry.tmp
+          echo "* $DATE $AUTHOR - $CLEAN_NEW_VER-1" > entry.tmp
           echo "$CHANGELOG" | sed 's/%/%%/g' >> entry.tmp
           echo "" >> entry.tmp
 

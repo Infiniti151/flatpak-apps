@@ -182,6 +182,13 @@
         "auto-update": true
     },
     {
+        "app_name": "delineate",
+        "upstream_repo": "SeaDve/Delineate",
+        "provider": "github",
+        "instance": "",
+        "auto-update": true
+    },
+    {
         "app_name": "diveboard",
         "upstream_repo": "baarkerlounger/diveboard-gtk",
         "provider": "codeberg",

@@ -22,12 +22,14 @@ import concurrent.futures
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from urllib.parse import urlparse
 
 USER_AGENT = "Flatpak2RPM-Tree-Scanner (+https://github.com/Infiniti151/flatpak-apps)"
 
@@ -92,6 +94,7 @@ VERSION_PREFIX_RE = re.compile(r"^[vV]\.?")
 
 BULLET_PREFIX_RE = re.compile(r"^[-*•+]\s+")
 
+
 def fetch_url(url, timeout=1.5):
     headers = {"User-Agent": USER_AGENT}
     host = (urllib.parse.urlparse(url).hostname or "").lower()
@@ -101,9 +104,12 @@ def fetch_url(url, timeout=1.5):
     codeberg_token = os.environ.get("CODEBERG_TOKEN")
     if codeberg_token and host == CODEBERG_HOST:
         headers["Authorization"] = f"Bearer {codeberg_token}"
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
     try:
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout) as response:
+        req = urllib.request.Request(url, headers=headers)  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout) as response:  # noqa: S310
             return response.read().decode("utf-8")
     except Exception:
         return None
@@ -117,8 +123,10 @@ def _is_colon_label(text: str) -> bool:
     words = s[:-1].split()
     return 1 <= len(words) <= 4 and len(s) <= 40
 
+
 def _strip_leading_bullet(text: str) -> str:
     return BULLET_PREFIX_RE.sub("", text.strip()).strip()
+
 
 def _is_markdown_heading(text: str) -> tuple[bool, str]:
     s = text.strip()
@@ -221,8 +229,8 @@ def parse_appstream_changelog(xml_content, target_ver):
 
                 if items:
                     return "\n".join(items)
-    except Exception:
-        pass
+    except (OSError, ValueError) as exc:
+        print(f"Warning: appstream parse failed: {exc}", file=sys.stderr)
     return None
 
 
@@ -234,8 +242,8 @@ def parse_appstream_version(xml_content):
             ver = release.get("version", "").strip()
             if ver:
                 return ver
-    except Exception:
-        pass
+    except (OSError, ValueError) as exc:
+        print(f"Warning: appstream parse failed: {exc}", file=sys.stderr)
     return None
 
 
@@ -255,16 +263,17 @@ def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=N
         host = (urllib.parse.urlparse(GITHUB_RAW_BASE).hostname or "github.com").lower()
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     with tempfile.TemporaryDirectory() as tmp:
+        git_path = shutil.which("git")
 
         def git(*args):
             return subprocess.run(
-                ["git", "-C", tmp, *args], capture_output=True, text=True, timeout=60, env=env
+                [git_path, "-C", tmp, *args], capture_output=True, text=True, timeout=60, env=env
             )
 
         try:
             clone = subprocess.run(
                 [
-                    "git",
+                    git_path,
                     "clone",
                     "--depth",
                     "1",
@@ -293,8 +302,8 @@ def fetch_via_git(provider, instance, repo, app_id, mode, target_ver=None, ref=N
                         result = parse_appstream_changelog(content, target_ver)
                     if result:
                         return result
-        except Exception:
-            pass
+        except (OSError, ValueError) as exc:
+            print(f"Warning: git clone failed: {exc}", file=sys.stderr)
     return None
 
 
@@ -506,7 +515,8 @@ def get_release_by_tag_api(provider, repo, raw_ver, clean_ver):
                 normalized = _normalize_release_notes(body, clean_ver)
                 if normalized:
                     return normalized
-        except Exception:
+        except (OSError, ValueError) as exc:
+            print(f"Warning: failed to normalize release notes: {exc}", file=sys.stderr)
             continue
     return None
 
@@ -584,8 +594,8 @@ def main():
                 releases = data.get("releases", [])
                 if releases:
                     version = releases[0].get("version", "").strip()
-        except Exception:
-            pass
+        except (OSError, ValueError) as exc:
+            print(f"Warning: failed to fetch Flathub version: {exc}", file=sys.stderr)
 
         git_only = instance in GIT_ONLY_HOSTS
 

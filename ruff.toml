@@ -1,6 +1,6 @@
 target-version = "py314"
 line-length = 100
-exclude = [".git", "__pycache__", "build", "redhat-linux-build"]
+extend-exclude = ["redhat-linux-build"]
 
 [lint]
 select = [
@@ -9,7 +9,23 @@ select = [
     "I",  # isort
     "B",  # flake8-bugbear
     "UP", # pyupgrade
+    "S",  # security
 ]
 
 [lint.isort]
 known-first-party = ["scripts"]
+
+[lint.per-file-ignores]
+# S603: Subprocess calls use sys.executable with validated allowlisted arguments (no shell=True)
+"scripts/check_updates.py" = ["S603"]
+
+# S310: URLs are validated to http/https schemes via urlparse before urlopen
+# S314: ElementTree doesn't fetch external entities, and recent Expat versions protect against entity expansion attacks
+# S603: Git subprocess calls use shutil.which("git") with argument lists (no shell=True)
+"scripts/changelog_scraper.py" = ["S310", "S314", "S603"]
+
+# S310: URLs are validated to http/https schemes via urlparse before urlopen
+"scripts/source_scraper.py" = ["S310"]
+
+# S310: URLs are validated to http/https schemes via urlparse before urlopen
+"scripts/update_readme_matrix.py" = ["S310"]

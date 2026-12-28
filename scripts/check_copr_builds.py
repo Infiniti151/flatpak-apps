@@ -206,7 +206,8 @@ def notify(token, chat_id, readme, build, overall, states):
         f"<b>{html.escape(app)}</b>",
         "",
         f"<b>Overall:</b> {status}",
-        f"<b>Version:</b> <code>{html.escape(old_ver)}</code> → <code>{html.escape(new_ver)}</code>",
+        f"<b>Version:</b> <code>{html.escape(old_ver)}</code> → "
+        f"<code>{html.escape(new_ver)}</code>",
     ]
 
     if changelog_block:

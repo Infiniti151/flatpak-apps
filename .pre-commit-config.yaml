@@ -1,11 +1,19 @@
 repos:
-- repo: local
-  hooks:
-    - id: check-ci-matrix
-      name: Ensure root app folders are in CI matrix
-      entry: python3 scripts/check_matrix.py
-      language: python
-      additional_dependencies: [PyYAML]
-      # Only run if a directory is added/changed in the root (ignoring hidden files)
-      files: ^[^.]+/ 
-      pass_filenames: false
+  - repo: local
+    hooks:
+      - id: check-ci-matrix
+        name: Ensure root app folders are in CI matrix
+        entry: python3 scripts/check_matrix.py
+        language: python
+        additional_dependencies: [PyYAML]
+        # Only run if a directory is added/changed in the root (ignoring hidden files)
+        files: ^[^.]+/
+        pass_filenames: false
+
+      - id: ruff-check-scripts
+        name: Ruff check scripts
+        entry: ruff check scripts
+        language: python
+        additional_dependencies: [ruff]
+        files: ^(scripts/.*\.py|ruff\.toml)$
+        pass_filenames: false
