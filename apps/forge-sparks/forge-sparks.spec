@@ -3,7 +3,7 @@
 %global         tag           %{version}
 
 Name:           forge-sparks
-Version:        1.0.1
+Version:        1.1.0
 Release:        1%{?dist}
 Summary:        Get Git forges notifications
 License:        MIT
@@ -78,5 +78,12 @@ git submodule update --init --recursive --depth 1
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Mon Dec 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.0-1
+- Ported to TypeScript
+- Use new GNOME 48 shortcuts dialog
+- Fixes and improvements for Forgejo notifications
+- Performance improvements for notification fetching and updates
+- Bug fixes
+
 * Fri Nov 27 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.1-1
 - Bug fixes
