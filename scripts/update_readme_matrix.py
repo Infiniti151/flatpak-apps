@@ -101,7 +101,8 @@ def _detect_default_branch(platform, host, owner, repo, project_path=None):
 
 
 def parse_spec_file(spec_path):
-    """Parses Name, Version, Summary, %global forgeurl, %global app_id, and URL from the spec file."""
+    """Parses Name, Version, Summary, %global forgeurl, %global app_id, and URL
+    from the spec file."""
     if not os.path.exists(spec_path):
         raise SpecError(f"Spec file not found at {spec_path}")
 
@@ -155,6 +156,9 @@ def parse_spec_file(spec_path):
 
 def fetch_json(api_url):
     try:
+        parsed = urlparse(api_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return None
         req = Request(api_url, headers={"User-Agent": USER_AGENT})
         with urlopen(req, timeout=8) as response:
             return json.loads(response.read().decode())
@@ -182,7 +186,8 @@ def _fetch_gitlab_platform(host, owner, repo, ref, project_path=None):
 
 def _fetch_codeberg_platform(host, owner, repo, ref):
     tree_data = fetch_json(
-        f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/{quote(ref, safe='')}?recursive=1"
+        f"https://codeberg.org/api/v1/repos/{owner}/{repo}/git/trees/"
+        f"{quote(ref, safe='')}?recursive=1"
     )
     tree_entries = tree_data.get("tree", []) if tree_data else []
     return "codeberg", ref, tree_entries, host
@@ -272,6 +277,9 @@ def find_best_icon(tree_entries, icon_regex, platform, host, owner, repo, branch
 def url_exists(url):
     """Return True if the URL answers with a 2xx status."""
     try:
+        parsed = urlparse(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return None
         req = Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
         with urlopen(req, timeout=8) as response:
             return 200 <= response.status < 300
@@ -345,7 +353,8 @@ def get_icon_url(url, app_name, app_id="", ref=""):
         )
         print(
             f"{YELLOW}Warning: tag '{ref}' not found for {api_project_path}; "
-            f"searching '{target_ref}' branch instead (consider using %global commit in spec).{RESET}",
+            f"searching '{target_ref}' branch instead "
+            f"(consider using %global commit in spec).{RESET}",
             file=sys.stderr,
         )
 
@@ -365,7 +374,8 @@ def get_icon_url(url, app_name, app_id="", ref=""):
     if not best_url:
         if tree_entries:
             print(
-                f"{YELLOW}Warning: no matching icon in tree for {api_project_path} at '{resolved_ref}'; "
+                f"{YELLOW}Warning: no matching icon in tree for "
+                f"{api_project_path} at '{resolved_ref}'; "
                 f"trying guessed icon paths.{RESET}",
                 file=sys.stderr,
             )
@@ -389,7 +399,8 @@ def build_markdown_entry(app_name, version, url, icon_url, app_id, summary, plat
 
     copr_badge = f"[![COPR Status](https://copr.fedorainfracloud.org/coprs/infiniti151/flatpak-apps/package/{app_name}/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/infiniti151/flatpak-apps/package/{app_name}/)"
     return (
-        f'| {app_name} | <p align="center"><img src="{icon_url}" width="48" alt="{alt}"{title_attr} '
+        f'| {app_name} | <p align="center"><img src="{icon_url}" width="48" '
+        f'alt="{alt}"{title_attr} '
         f'style="vertical-align:middle"></p> | {" • ".join(links)} | {version} | {copr_badge} |\n'
     )
 
@@ -427,7 +438,8 @@ def update_readme(
     platform="github",
     force=False,
 ):
-    """Step 1: Inserts or replaces a sorted application entry in the README's '## App List' table."""
+    """Step 1: Inserts or replaces a sorted application entry in the README's
+    '## App List' table."""
     with open(readme_path, encoding="utf-8") as f:
         readme_lines = f.readlines()
 
@@ -451,7 +463,8 @@ def update_readme(
     if existing_index is not None:
         if not force:
             print(
-                f"{CYAN}[Step 1/2] Entry for '{app_name}' already exists in README.md. Skipping README update.{RESET}"
+                f"{CYAN}[Step 1/2] Entry for '{app_name}' already exists in "
+                f"README.md. Skipping README update.{RESET}"
             )
             return
 
@@ -460,7 +473,8 @@ def update_readme(
             f.writelines(readme_lines)
 
         print(
-            f"{GREEN}[Step 1/2] Successfully updated entry for '{app_name}' (v{version}) in README.md.{RESET}"
+            f"{GREEN}[Step 1/2] Successfully updated entry for '{app_name}' "
+            f"(v{version}) in README.md.{RESET}"
         )
         return
 
@@ -504,7 +518,8 @@ def update_readme(
         f.writelines(final_readme_lines)
 
     print(
-        f"{GREEN}[Step 1/2] Successfully inserted sorted entry for '{app_name}' (v{version}) into README.md.{RESET}"
+        f"{GREEN}[Step 1/2] Successfully inserted sorted entry for "
+        f"'{app_name}' (v{version}) into README.md.{RESET}"
     )
 
 
@@ -520,7 +535,8 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
 
     if existing_index is not None and not force:
         print(
-            f"{CYAN}[Step 2/2] Matrix entry for '{app_name}' already exists in apps.json. Skipping matrix update.{RESET}"
+            f"{CYAN}[Step 2/2] Matrix entry for '{app_name}' already exists in "
+            f"apps.json. Skipping matrix update.{RESET}"
         )
         return
 
@@ -549,7 +565,8 @@ def update_matrix(apps_json_path, app_name, platform, upstream_repo, host, force
 
     action = "updated" if existing_index is not None else "inserted"
     print(
-        f"{GREEN}[Step 2/2] Successfully {action} sorted entry for '{app_name}' in apps.json.{RESET}"
+        f"{GREEN}[Step 2/2] Successfully {action} sorted entry for "
+        f"'{app_name}' in apps.json.{RESET}"
     )
 
 

@@ -14,13 +14,15 @@ updates RPM spec SourceX lines and backing %global version macros:
   - Multi-arch manifests: prefers x86_64 entries
 
 Usage:
-    source_scraper.py <provider> <instance> <repo> <version> <spec_path> <file_path> <keyword1> [keyword2 ...]
+    source_scraper.py <provider> <instance> <repo> <version> <spec_path> \\
+      <file_path> <keyword1> [keyword2 ...]
 """
 
 import json
 import re
 import sys
 import urllib.request
+from urllib.parse import urlparse
 
 import yaml
 
@@ -38,6 +40,9 @@ TARBALL_EXT = ".tar.gz"
 
 def fetch_url(url):
     try:
+        parsed = urlparse(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return None
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as response:
             return response.read().decode("utf-8")
