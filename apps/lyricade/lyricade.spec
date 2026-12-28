@@ -47,7 +47,7 @@ Features:
 - Supports multiple music libraries
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 %cargo_prep -N
 
 %build

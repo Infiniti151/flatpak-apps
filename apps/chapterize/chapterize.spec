@@ -54,7 +54,7 @@ Chapterize helps you to create and edit m4b audiobooks with embedded chapters.
 - Control output bitrate and channels
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

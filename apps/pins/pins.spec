@@ -40,7 +40,7 @@ Some of the things you can do are:
 - editing properties in .desktop files.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

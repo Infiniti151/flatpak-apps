@@ -51,7 +51,7 @@ Provides:       bundled(python3dist(dukpy)) = %{dukpy_ver}
 A simple HTTP client written in GTK/LibAdwaita. Panapidas focuses on being a simple client with the essentials for using and testing APIs.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -39,7 +39,7 @@ Requires:       python3-gobject
 Calligraphy turns short texts into large, impressive banners made up of ASCII Characters, ready to be copied or exported to images. Spice up your online conversations by adding some extra oompf to your messages!
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -42,7 +42,7 @@ anyone, from any age and experience group, to generate, compare and verify MD5,
 SHA-256, SHA-512, SHA-1, Blake3, CRC32 and Adler32 hashes.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 CRYSTAL_VERSION="$(awk '/^crystal:/ {print $2}' shard.yml)"
 

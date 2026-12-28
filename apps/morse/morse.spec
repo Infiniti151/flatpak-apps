@@ -36,7 +36,7 @@ Requires:       hicolor-icon-theme
 Learn Morse Code and High Speed Telegraphy.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 sed -i "/run_command('git'/d" meson.build
 
 %conf

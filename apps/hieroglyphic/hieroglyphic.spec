@@ -35,7 +35,7 @@ Requires:       hicolor-icon-theme
 If you work with LaTeX or Typst, you know it's difficult to memorize the names of all the symbols. Hieroglyphic allows you to search through over 1000 different symbols by sketching.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

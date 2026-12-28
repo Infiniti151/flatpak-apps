@@ -41,7 +41,7 @@ Current features:
 - Save and restore snapshots
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

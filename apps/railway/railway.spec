@@ -42,7 +42,7 @@ Railway lets you look up travel information across networks and borders without 
 And all that for networks from all around the world, but mostly from Europe.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

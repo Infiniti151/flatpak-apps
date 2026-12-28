@@ -36,7 +36,7 @@ Stardew Valley and so on) that people can reach from the internet. It has been t
 with ProtonVPN and should work with any gateway that supports NAT-PMP.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 export CARGO_NET_OFFLINE=false
 # -N: keep crates.io as the registry (no system registry or vendoring)
 %cargo_prep -N

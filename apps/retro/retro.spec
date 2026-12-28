@@ -51,6 +51,9 @@ if [ ! -d ".git" ]; then
 fi
 git submodule update --init --recursive
 
+# Apply RPM-specific patches after the checkout
+%autopatch -p1
+
 # Load the gresource from datadir instead of next to the launcher
 sed -i 's|file\.resolve_relative_path("\.\./%{app_id}\.src\.gresource")\.get_path()|"%{_datadir}/%{name}/%{app_id}.src.gresource"|' src/bin.js
 cp -p troll/LICENSE LICENSE.troll

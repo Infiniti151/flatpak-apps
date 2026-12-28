@@ -43,7 +43,7 @@ Encoding Explorer is a tool for learning character encoding. Below are the main 
 - Switch to light, dark, or system mode
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

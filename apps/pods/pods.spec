@@ -50,7 +50,7 @@ With Pods you can, among other things:
 - Rename containers.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson \

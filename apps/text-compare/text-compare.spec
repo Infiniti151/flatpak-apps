@@ -43,7 +43,7 @@ Below are the main features of Text Compare:
 - Compare text in real time
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

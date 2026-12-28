@@ -41,7 +41,7 @@ Does he love you? Should you have pizza for dinner? Is there such thing as a stu
 Warning: it has been noted that “such a program can lead people away from God, as they are making an idol of an application and putting their faith into a virtual 8 ball.” Proceed at your own risk!
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

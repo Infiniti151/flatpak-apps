@@ -41,7 +41,7 @@ Bobby lets you open SQLite database files (.db, .sqlite) and browse the tables i
 Don't forget to sanitize your database inputs!
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dnightly=false

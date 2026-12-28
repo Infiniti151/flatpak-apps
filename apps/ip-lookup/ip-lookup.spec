@@ -37,7 +37,7 @@ Requires:       python3-gobject
 Look up details such as the internet provider and geographic location for an IP address.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 # Relax the appstream validation
 sed -i -E "s/args:[[:space:]]*\['validate'/args: ['--nonet', 'validate-relax'/" data/meson.build
 

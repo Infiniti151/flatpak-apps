@@ -43,7 +43,7 @@ Recommends:     ImageMagick-heic
 A simple Libadwaita app for lossy image compression using dithering technique. Give your images a pixel art-like style and reduce the file size in the process with Halftone.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

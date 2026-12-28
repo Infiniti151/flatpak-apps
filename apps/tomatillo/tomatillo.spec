@@ -45,7 +45,7 @@ Requires:       python3-gobject
 Tomatillo is a Pomodoro Timer app for your productivity tasks. Work for a set time, then take a short break. After some cycles, take a longer break.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

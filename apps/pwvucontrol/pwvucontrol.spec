@@ -38,7 +38,7 @@ Requires:       hicolor-icon-theme
 A native volume control app made with GTK + Rust.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

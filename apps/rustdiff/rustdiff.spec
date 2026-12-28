@@ -49,7 +49,7 @@ Main features:
 - Session history backed by SQLite, searchable, with per-entry and bulk deletion.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 rm -rf desktop/dist
 

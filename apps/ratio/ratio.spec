@@ -36,7 +36,7 @@ of your colors. You can toggle between text, large text, and non-text
 myself, but it is also my gift to you. (There’s also a macOS version available.)
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %build
 # Nothing to compile for this noarch Python application

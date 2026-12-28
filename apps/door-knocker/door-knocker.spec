@@ -35,7 +35,7 @@ Requires:       hicolor-icon-theme
 Door Knocker allows you to check availability of all portals provided by xdg-desktop-portal.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

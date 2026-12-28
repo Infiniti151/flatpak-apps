@@ -51,7 +51,7 @@ User-friendly application designed for managing Nerd Fonts on your system. With 
 - Import and export custom fonts
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

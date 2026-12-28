@@ -36,7 +36,7 @@ and grows into a sharp challenge. Classic, Trio, and Infinite modes begin
 readable and become more demanding at higher difficulties.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 rm -rf vendor
 # Upstream only looks in /app/share/locale (Flatpak); point it at the system path
 sed -i 's|/app/share/locale|%{_datadir}/locale|' src/i18n.rs

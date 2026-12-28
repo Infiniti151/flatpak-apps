@@ -43,7 +43,7 @@ Transition supports converting to:
 - WAV
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dprofile=release

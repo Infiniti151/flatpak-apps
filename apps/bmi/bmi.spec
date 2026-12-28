@@ -39,7 +39,7 @@ Requires:       python3-gobject
 Calculator for body health metrics. Built with GTK4 and LibAdwaita.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

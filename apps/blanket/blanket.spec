@@ -62,7 +62,7 @@ Included Sounds in the App:
 - Wind
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

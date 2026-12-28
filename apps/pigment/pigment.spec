@@ -47,7 +47,7 @@ Provides:       bundled(python3dist(colorthief)) = %{colorthief_ver}
 Pigment allows you to extract a palette of colors from your images offline. You can select the speed and accuracy by modifying the number and quality of colors.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

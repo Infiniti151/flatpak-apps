@@ -61,6 +61,9 @@ if [ ! -d ".git" ]; then
 fi
 git submodule update --init --recursive
 
+# Apply RPM-specific patches after the checkout
+%autopatch -p1
+
 %conf
 %meson
 

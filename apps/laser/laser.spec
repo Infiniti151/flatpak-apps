@@ -58,7 +58,7 @@ Features:
 - Modern design using Libadwaita and GTK4
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

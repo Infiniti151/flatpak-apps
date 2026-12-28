@@ -40,7 +40,7 @@ Concessio helps you understand and convert between unix permissions representati
 - Open the help dialog to read and understand the UNIX permissions system
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

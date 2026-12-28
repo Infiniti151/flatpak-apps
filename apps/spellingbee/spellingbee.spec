@@ -45,7 +45,7 @@ Below are the main features:
 - Switch to dark, light, or system mode
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -39,7 +39,7 @@ Features:
 - Manage the extensions you already have installed
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dbacktrace=false

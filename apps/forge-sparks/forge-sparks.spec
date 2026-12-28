@@ -27,6 +27,8 @@ BuildRequires:  git-core
 BuildRequires:  gjs
 BuildRequires:  glibc-langpack-en
 BuildRequires:  gtk-update-icon-cache
+BuildRequires:  npm
+BuildRequires:  typescript
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
@@ -40,16 +42,9 @@ Requires:       libadwaita
 Simple notifier app with support for GitLab, Github, Gitea and Forgejo.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
-# Re-initialize git context for forge tarballs to resolve submodules
-if [ ! -d ".git" ]; then
-	git init -q
-	git remote add origin %{forgeurl}
-	git fetch -q --depth 1 origin %{tag}
-	git checkout -q -f FETCH_HEAD
-fi
-git submodule update --init --recursive --depth 1
+sed -i '/"compilerOptions"[[:space:]]*:[[:space:]]*{/a\    "rootDir": "./src",' tsconfig.json
 
 %conf
 %meson

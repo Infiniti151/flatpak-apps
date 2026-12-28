@@ -36,7 +36,7 @@ Headers, pkg-config file and Vala bindings for building applications against
 %{name}.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Ddemo=false -Ddoc=false

@@ -43,7 +43,7 @@ Features:
 - Can download binary files: The download will start as soon as you open the corresponding link. You can always cancel it by opening another page.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

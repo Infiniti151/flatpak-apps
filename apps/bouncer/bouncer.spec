@@ -55,7 +55,7 @@ Debian
 - Start Bouncer and confirm your system is configured correctly. Then click the Monitor button to begin using Bouncer.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

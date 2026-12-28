@@ -40,7 +40,7 @@ It discovers printers over mDNS, shows their status and supply levels, and
 prints PDF documents with a live preview.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 %cargo_prep -N
 
 %build

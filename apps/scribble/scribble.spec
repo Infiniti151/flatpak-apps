@@ -51,7 +51,7 @@ Write and draw freehand on pages with ruled, squared, music, and other school-pa
 Made for a pen and a touchscreen used together: the pen draws, and your finger pans, zooms, and selects. A touchpad or mouse works to some degree, but drawing with them is difficult. A built-in Help explains the gestures.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

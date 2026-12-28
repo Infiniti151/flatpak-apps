@@ -43,7 +43,7 @@ Features
 - Convert colors into other formats such as Hex, RGB, HSV, HSL, CMYK, XYZ, CIE-Lab…
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Dprofile=default

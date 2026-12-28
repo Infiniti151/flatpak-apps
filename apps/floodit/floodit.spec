@@ -37,7 +37,7 @@ Requires:       hicolor-icon-theme
 Flood It is a game with the simple premise of flooding the entire board with one color in the least amount of moves possible. Challenge yourself with this simple, yet addictive strategy game, where you need to flood-it as efficiently as you can!
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

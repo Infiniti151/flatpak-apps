@@ -41,7 +41,7 @@ Learn using spaced repetition. Create cards with a question and answer, and prac
 Great for learning new languages, memorizing terms and definitions, or anything else you want to get better at. Create or import decks, practice them, or export to share them with friends.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 # Fix appstream option
 sed -i 's/--nonet/--no-net/' data/meson.build
 # Fix execute permissions

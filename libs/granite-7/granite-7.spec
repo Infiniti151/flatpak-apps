@@ -35,7 +35,6 @@ BuildRequires:  pkgconfig(shumate-1.0)
 
 %description    %{_description}
 
-
 %package        devel
 Summary:        Granite Toolkit (development headers)
 
@@ -46,17 +45,14 @@ Requires:       hicolor-icon-theme
 
 This package contains the development headers.
 
-
 %prep
-%forgesetup
-
+%forgeautosetup -p1
 
 %conf
 %meson -D gtk-stylesheets=true
 
 %build
 %meson_build
-
 
 %install
 %meson_install
@@ -66,14 +62,12 @@ This package contains the development headers.
 # remove the specified stock icon from appdata (invalid for desktop components)
 sed -i '/icon type="stock"/d' %{buildroot}/%{_datadir}/metainfo/%{name}.metainfo.xml
 
-
 %check
 desktop-file-validate \
     %{buildroot}/%{_appsdir}/%{app_id}.demo.desktop
 
 appstream-util validate-relax --nonet \
     %{buildroot}/%{_metainfodir}/%{name}.metainfo.xml
-
 
 %files -f %{name}.lang
 %license COPYING
@@ -100,7 +94,6 @@ appstream-util validate-relax --nonet \
 %{_datadir}/gir-1.0/Granite-7.0.gir
 %{_datadir}/vala/vapi/%{name}.deps
 %{_datadir}/vala/vapi/%{name}.vapi
-
 
 %changelog
 * Sat Nov 14 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 7.8.1-1

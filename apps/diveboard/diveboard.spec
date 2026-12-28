@@ -36,7 +36,7 @@ Requires:       hicolor-icon-theme
 A GTK app for Diveboard.com. A mobile Scuba Diving Logbook.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson --buildtype=release

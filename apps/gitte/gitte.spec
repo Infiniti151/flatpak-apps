@@ -36,7 +36,7 @@ Gitte is built around putting commits together with care. Stage or discard your 
 Beyond that, follow how your project's history branches and merges in a visual graph, organize branches and tags, setwork aside for later, and sync with the places your code is stored, all in a clean, native interface.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

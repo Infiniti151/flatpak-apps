@@ -33,7 +33,7 @@ The %{name}-devel package contains the header, pkg-config file and Vala bindings
 needed to develop applications that use chrono.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson -Ddocs=false

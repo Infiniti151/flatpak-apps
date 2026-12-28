@@ -48,7 +48,7 @@ Features
 - Navigate through similarly tagged lines with ease
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

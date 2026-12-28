@@ -40,7 +40,7 @@ Features:
 - Native GTK4/Libadwaita interface, following GNOME HIG
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

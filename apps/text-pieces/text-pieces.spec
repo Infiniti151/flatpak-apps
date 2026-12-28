@@ -49,7 +49,7 @@ Powerful scratchpad with ability to perform a lot of text transformations, such 
 The application is extendable with your own script-based actions.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -41,7 +41,7 @@ How was that chord played, again? Fretboard lets you find guitar chords by typin
 Fretboard is proudly part of GNOME Circle, an initiative that champions the great software that is available for the GNOME platform. For more information, visit the GNOME Circle website.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

@@ -64,7 +64,7 @@ Funkcje obejmują uporządkowane lekcje, wizualizację układu klawiatury i śle
 As funcionalidades incluem lições estruturadas, visualização do layout do teclado e acompanhamento do progresso para o ajudar a tornar-se um mecanógrafo mais eficiente.
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 
 %conf
 %meson

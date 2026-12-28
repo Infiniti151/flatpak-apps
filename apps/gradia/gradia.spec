@@ -57,7 +57,7 @@ Key features:
 - Convert code snippets into clean high-resolution images
 
 %prep
-%forgesetup
+%forgeautosetup -p1
 sed -i \
   -e "s|'/app/bin/tesseract'|'%{_bindir}/tesseract'|" \
   -e "s|'/app/share/tessdata'|'%{_datadir}/tesseract/tessdata'|" \
