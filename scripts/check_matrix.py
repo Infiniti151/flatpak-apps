@@ -19,7 +19,7 @@ import os
 import sys
 
 APPS_JSON_PATH = "apps.json"
-IGNORE_LIST = {".git", ".github", ".vscode", "scripts", "__pycache__", "build"}
+IGNORE_LIST = {".git", ".github", ".vscode", "scripts", "__pycache__", "build", ".ruff_cache"}
 
 
 def check_matrix():
