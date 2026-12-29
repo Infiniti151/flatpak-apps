@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           coronet
-Version:        0.9.2
+Version:        1.0.0
 Release:        1%{?dist}
 Summary:        Place crowns in a logic puzzle
 License:        GPL-3 AND Apache-2.0 AND MIT AND Unicode-3.0
@@ -66,6 +66,9 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Tue Dec 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.0-1
+- Play against the clock: an optional timed game with a stopwatch, a pause button and the ten best times for each puzzle. The rook is easier on the eye, and the new game menu fits narrow screens.
+
 * Fri Dec 25 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.9.2-1
 - Set or remove several X marks in one drag, clear the whole board, or let the game mark the fields that can't take a piece. The piece symbols on mixed boards are easier to see.
 
