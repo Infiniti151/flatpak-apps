@@ -175,6 +175,13 @@
         "auto-update": true
     },
     {
+        "app_name": "crucible",
+        "upstream_repo": "sugarycandybar/Crucible",
+        "provider": "github",
+        "instance": "",
+        "auto-update": false
+    },
+    {
         "app_name": "decoder",
         "upstream_repo": "World/decoder",
         "provider": "gitlab",
