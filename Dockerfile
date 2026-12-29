@@ -41,19 +41,6 @@ RUN dnf upgrade -y && \
 FROM dependencies AS builder
 
 # --- APP_DEPS_START ---
-RUN dnf install -y \
-    # --- crucible dependencies --- \
-    'pkgconfig(glib-2.0)' \
-    'pkgconfig(gtk4)' \
-    'pkgconfig(libadwaita-1)' \
-    appstream \
-    cargo \
-    desktop-file-utils \
-    forge-srpm-macros \
-    gtk-update-icon-cache \
-    meson && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf/*
 # --- APP_DEPS_END ---
 
 WORKDIR /github/workspace

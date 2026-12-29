@@ -163,6 +163,13 @@ jobs:
               exit 1
           }
 
+          # forge macros prefer the tag over the commit, so drop the tag from
+          # this checkout when a commit is pinned (the repo is not changed)
+          if grep -qE '^%global[[:space:]]+commit[[:space:]]' "$SPEC_FILE"; then
+            echo -e "${COLOR_INFO}==> [INFO] Pinned commit found. Ignoring %global tag...${COLOR_RESET}"
+            sed -i -E '/^%global[[:space:]]+tag[[:space:]]/d' "$SPEC_FILE"
+          fi
+
           echo -e "${COLOR_WARN}📥 Downloading sources...${COLOR_RESET}"
           downloaded=false
           for attempt in 1 2 3; do

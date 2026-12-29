@@ -4,7 +4,6 @@
 %global         app_ns        io.github.sugarycandybar
 %global         app_id        %{app_ns}.Crucible
 %global         forgeurl      https://github.com/sugarycandybar/Crucible
-%global         tag           %{version}
 %global         base_license  GPL-3.0-or-later AND CC0-1.0
 %global         commit        398a3763d60f1efdef790d229a3be3f3f61f1028
 
@@ -54,7 +53,7 @@ cargo tree -e no-build,no-dev,no-proc-macro --prefix none --format '{p}: {l}' | 
 
 %install
 %meson_install
-rm -f %{_scalableiconsdir}/%{app_id}.Devel.svg
+rm -f %{buildroot}%{_scalableiconsdir}/%{app_id}.Devel.svg
 
 %check
 %meson_test
