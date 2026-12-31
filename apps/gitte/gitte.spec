@@ -3,7 +3,7 @@
 %global         tag             %{version}
 
 Name:           gitte
-Version:        0.11.1
+Version:        0.12.0
 Release:        1%{?dist}
 Summary:        Manage your code history
 License:        GPL-3.0-or-later
@@ -67,6 +67,19 @@ export LIBSSH2_SYS_USE_PKG_CONFIG=1
 %{_dbusservicesdir}/*.service
 
 %changelog
+* Thu Dec 31 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.12.0-1
+- This release adds worktree management, image previews and comparison, support for SHA-256 and reftable repositories, moves deleted and discarded files to the trash instead of deleting them, and brings a number of UI improvements and fixes.
+- Create, open, lock, remove and prune worktrees in the new worktrees dialog (Ctrl+Alt+W) or manage them from the branch context menu, with a configurable default path
+- Create a worktree along with a new branch by just ticking a checkbox, and delete a branch together with its worktree
+- Preview images in diffs and compare changed images side by side, with a swipe divider, as an “onion skin” or by highlighting the differences
+- Open repositories using the SHA-256 object format or the reftable reference format (or both) and choose both formats when initialising a new repository
+- Deleting files and discarding changes now moves the current versions to the trash instead of removing them permanently
+- Edit the URL and the push URL of existing remotes, in addition to the name
+- Scroll diffs with Alt+Up / Alt+Down (line-wise) and Alt+PageUp / Alt+PageDown (page-wise)
+- Jump between files or hunks (in the working copy view) with Alt+Shift+Up / Alt+Shift+Down
+- Choose the language of the user interface independently of the system language
+- ... (see upstream for full release notes)
+
 * Tue Oct 27 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.11.1-1
 - This bugfix release fixes a crash with stashes without a name and the FreeBSD build.
 - Fixes:
