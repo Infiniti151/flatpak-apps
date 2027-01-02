@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           imprint
-Version:        0.6.0
+Version:        0.7.0
 Release:        1%{?dist}
 Summary:        Driverless network printing
 License:        GPL-3.0-or-later AND CC0-1.0 AND MIT AND (MIT OR Apache-2.0) AND (Unlicense OR MIT)
@@ -78,6 +78,9 @@ appstreamcli validate --no-net --explain %{buildroot}%{_metainfodir}/%{app_id}.m
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Sat Jan 02 2027 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.7.0-1
+- Added paper tray selection, borderless printing with hardware margin awareness, N-up layouts (2-up/4-up), odd/even page filtering, and reverse page order across Print Preview, diagnostics, and CLI (--media-source, --borderless, --nup, --page-set, --reverse), along with refreshed light and dark screenshots, improved Flathub keywords, updated translations, and CI/dependency updates.
+
 * Mon Dec 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 0.6.0-1
 - Added incremental raster streaming with mid-job cancellation, responsive HiDPI Print Preview with physical duplex sheet counts, refreshed wireless and CMYK app icons, Italian translation and localized store metadata (es, pt, fr, de, it), improved duplex/direct-PDF/multi-queue handling, and new CLI flags (--help, --version, --identify, and --json).
 
