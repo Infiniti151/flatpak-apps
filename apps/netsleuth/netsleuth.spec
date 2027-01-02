@@ -3,7 +3,7 @@
 %global         tag           v%{version}
 
 Name:           netsleuth
-Version:        1.1.5
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Calculate IP subnets
 License:        GPL-3.0-or-later
@@ -66,6 +66,15 @@ A simple utility for the calculation and analysis of IP subnet values, designed 
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Sat Jan 02 2027 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.2.0-1
+- Added subnet planner
+- Added subnet history
+- Added clear history undo
+- Restored search provider
+- Azerbaijani (Jamal Kamaladdinoglu)
+- Georgian (Temuri Doghonadze)
+- Spanish (Pedro Flores)
+
 * Sat Nov 28 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.1.5-1
 - Updated GNOME runtime
 - Minor UI improvements
