@@ -6,7 +6,7 @@
 %global         tag                 v%{version}
 
 Name:           coronet
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        Place crowns in a logic puzzle
 License:        GPL-3 AND Apache-2.0 AND MIT AND Unicode-3.0
@@ -66,6 +66,9 @@ env CARGO_HOME=%{_vpath_builddir}/cargo-home cargo tree -e normal --prefix none 
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Sat Jan 02 2027 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.1-1
+- Pause and resume the timed game with the Space key. The paused board fades into the background, and the board colors have more contrast in the light and dark styles.
+
 * Tue Dec 29 2026 Infiniti151 <43163551+Infiniti151@users.noreply.github.com> - 1.0.0-1
 - Play against the clock: an optional timed game with a stopwatch, a pause button and the ten best times for each puzzle. The rook is easier on the eye, and the new game menu fits narrow screens.
 
